@@ -47,6 +47,7 @@ function setLanguage(lang) {
         }
     });
 
+    document.documentElement.lang = lang;
     localStorage.setItem('lang', lang);
 }
 
@@ -109,71 +110,75 @@ document.querySelectorAll('.observe-section').forEach(section => {
 document.querySelector('.hero-section').classList.add('active');
 
 
-// --- Telegram Bot Integration ---
+// --- Contact Form ---
+// Xabar /api/contact (Vercel serverless funksiyasi) orqali Telegram'ga ketadi.
+// Bot tokeni faqat serverda turadi.
 const contactForm = document.getElementById('contact-form');
 const submitBtn = document.getElementById('submit-btn');
 const formMessage = document.getElementById('form-message');
+const formOpenedAt = Date.now();
 
-const BOT_TOKEN = '8692645375:AAERHhZNPXBSM6G9CjC82HiRnIzPhasbhuA';
-const CHAT_ID = '7484608111';
+const FORM_TEXT = {
+    sent: { en: 'Message sent successfully!', uz: 'Xabar muvaffaqiyatli yuborildi!', ru: 'Сообщение успешно отправлено!' },
+    sending: { en: 'Sending...', uz: 'Yuborilmoqda...', ru: 'Отправка...' },
+    rate: { en: 'Too many messages. Please try again later.', uz: "Juda ko'p xabar yuborildi. Birozdan keyin urinib ko'ring.", ru: 'Слишком много сообщений. Попробуйте позже.' },
+    invalid: { en: 'Please check your name, email and message.', uz: "Ism, email va xabarni tekshirib ko'ring.", ru: 'Проверьте имя, email и сообщение.' },
+    error: { en: 'Something went wrong. Please try again.', uz: "Xatolik yuz berdi. Qaytadan urinib ko'ring.", ru: 'Что-то пошло не так. Попробуйте ещё раз.' },
+};
+
+function formText(key) {
+    const lang = localStorage.getItem('lang') || 'en';
+    return FORM_TEXT[key][lang] || FORM_TEXT[key].en;
+}
+
+function showFormMessage(key, ok) {
+    formMessage.textContent = formText(key);
+    formMessage.classList.add(ok ? 'text-green' : 'text-red');
+    formMessage.classList.remove('hidden');
+}
 
 contactForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    
-    const formData = new FormData(contactForm);
-    const name = formData.get('name');
-    const email = formData.get('email');
-    const message = formData.get('message');
-    
-    // Formatting the message for Telegram HTML parser
-    const text = `<b>🎉 New Message from Portfolio App!</b>\n\n` +
-                 `👤 <b>Name:</b> ${name}\n` +
-                 `📧 <b>Email:</b> ${email}\n` +
-                 `💬 <b>Message:</b>\n${message}`;
 
-    // Loading state
+    const formData = new FormData(contactForm);
+    const payload = {
+        name: formData.get('name'),
+        email: formData.get('email'),
+        message: formData.get('message'),
+        company: formData.get('company') || '',
+        elapsed: Date.now() - formOpenedAt,
+    };
+
     const originalBtnText = submitBtn.innerHTML;
-    submitBtn.innerHTML = `<span class="btn-text">Sending...</span>`;
+    const sendingLabel = document.createElement('span');
+    sendingLabel.className = 'btn-text';
+    sendingLabel.textContent = formText('sending');
+    submitBtn.replaceChildren(sendingLabel);
     submitBtn.disabled = true;
-    formMessage.classList.add('hidden');
-    formMessage.className = 'form-message'; // reset styling classes
+    formMessage.className = 'form-message hidden';
 
     try {
-        const response = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+        const response = await fetch('/api/contact', {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-                chat_id: CHAT_ID,
-                text: text,
-                parse_mode: 'HTML'
-            })
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
         });
-
         if (response.ok) {
-            // Success
             contactForm.reset();
-            formMessage.textContent = localStorage.getItem('lang') === 'uz' ? 'Xabar muvaffaqiyatli yuborildi!' :
-                                      localStorage.getItem('lang') === 'ru' ? 'Сообщение успешно отправлено!' :
-                                      'Message sent successfully!';
-            formMessage.classList.add('text-green');
-            formMessage.classList.remove('hidden');
+            showFormMessage('sent', true);
+        } else if (response.status === 429) {
+            showFormMessage('rate', false);
+        } else if (response.status === 400) {
+            showFormMessage('invalid', false);
         } else {
-            // API Error
-            throw new Error('Telegram API responded with an error');
+            throw new Error('Contact API responded with ' + response.status);
         }
     } catch (error) {
-        // Error
         console.error(error);
-        formMessage.textContent = 'Something went wrong. Please try again.';
-        formMessage.classList.add('text-red');
-        formMessage.classList.remove('hidden');
+        showFormMessage('error', false);
     } finally {
         submitBtn.innerHTML = originalBtnText;
         submitBtn.disabled = false;
-        
-        // Hide message after 5 seconds
         setTimeout(() => {
             formMessage.classList.add('hidden');
         }, 5000);

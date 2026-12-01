@@ -14,8 +14,8 @@
       property="og:description"
       content="Frontend portfolio with projects, certificates, and contact details."
     />
-    <meta property="og:image" content="/og-image.png" />
-    <meta property="og:image:secure_url" content="/og-image.png" />
+    <meta property="og:image" content="https://oybekovic.uz/og-image.png" />
+    <meta property="og:image:secure_url" content="https://oybekovic.uz/og-image.png" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -29,10 +29,12 @@
       name="twitter:description"
       content="Frontend portfolio with projects, certificates, and contact details."
     />
-    <meta name="twitter:image" content="/og-image.png" />
+    <meta name="twitter:image" content="https://oybekovic.uz/og-image.png" />
+    <link rel="canonical" href="https://oybekovic.uz/" />
+    <meta property="og:url" content="https://oybekovic.uz/" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg?v=3" />
     <link rel="shortcut icon" type="image/svg+xml" href="favicon.svg?v=3" />
-    <link rel="stylesheet" href="style.css?v=debug-f66520" />
+    <link rel="stylesheet" href="style.css?v=20261201" />
   </head>
 
   <body class="dark" id="body">
@@ -357,7 +359,7 @@
             <!-- Cert 1 -->
             <div class="cert-card">
               <div class="cert-bg-icon"><i data-lucide="award"></i></div>
-              <img src="certs/cert-js-beginners.png" alt="JavaScript for Beginners Certificate" class="cert-preview" />
+              <img src="certs/cert-js-beginners.webp" alt="JavaScript for Beginners Certificate" class="cert-preview" loading="lazy" decoding="async" width="661" height="523" />
               <div class="cert-content">
                 <div class="cert-header">
                   <div class="cert-icon"><i data-lucide="file-check"></i></div>
@@ -373,7 +375,7 @@
             <!-- Cert 2 -->
             <div class="cert-card">
               <div class="cert-bg-icon"><i data-lucide="award"></i></div>
-              <img src="certs/cert-generative-ai.png" alt="Introduction to Generative AI Certificate" class="cert-preview" />
+              <img src="certs/cert-generative-ai.webp" alt="Introduction to Generative AI Certificate" class="cert-preview" loading="lazy" decoding="async" width="695" height="537" />
               <div class="cert-content">
                 <div class="cert-header">
                   <div class="cert-icon"><i data-lucide="file-check"></i></div>
@@ -389,7 +391,7 @@
             <!-- Cert 3 -->
             <div class="cert-card">
               <div class="cert-bg-icon"><i data-lucide="award"></i></div>
-              <img src="certs/cert-ai-apps.png" alt="Build AI Apps with ChatGPT Certificate" class="cert-preview" />
+              <img src="certs/cert-ai-apps.webp" alt="Build AI Apps with ChatGPT Certificate" class="cert-preview" loading="lazy" decoding="async" width="695" height="537" />
               <div class="cert-content">
                 <div class="cert-header">
                   <div class="cert-icon"><i data-lucide="file-check"></i></div>
@@ -405,7 +407,7 @@
             <!-- Cert 4 -->
             <div class="cert-card">
               <div class="cert-bg-icon"><i data-lucide="award"></i></div>
-              <img src="certs/cert-youtube-marketing.png" alt="Small Business Marketing Using YouTube Certificate" class="cert-preview" />
+              <img src="certs/cert-youtube-marketing.webp" alt="Small Business Marketing Using YouTube Certificate" class="cert-preview" loading="lazy" decoding="async" width="695" height="537" />
               <div class="cert-content">
                 <div class="cert-header">
                   <div class="cert-icon"><i data-lucide="file-check"></i></div>
@@ -421,7 +423,7 @@
             <!-- Cert 5 -->
             <div class="cert-card">
               <div class="cert-bg-icon"><i data-lucide="award"></i></div>
-              <img src="certs/cert-advanced-git.png" alt="Advanced Git and GitHub Features Certificate" class="cert-preview" />
+              <img src="certs/cert-advanced-git.webp" alt="Advanced Git and GitHub Features Certificate" class="cert-preview" loading="lazy" decoding="async" width="695" height="537" />
               <div class="cert-content">
                 <div class="cert-header">
                   <div class="cert-icon"><i data-lucide="file-check"></i></div>
@@ -437,7 +439,7 @@
             <!-- Cert 6 -->
             <div class="cert-card">
               <div class="cert-bg-icon"><i data-lucide="award"></i></div>
-              <img src="certs/cert-intermediate-git.png" alt="Intermediate Git and GitHub Workflow Certificate" class="cert-preview" />
+              <img src="certs/cert-intermediate-git.webp" alt="Intermediate Git and GitHub Workflow Certificate" class="cert-preview" loading="lazy" decoding="async" width="695" height="537" />
               <div class="cert-content">
                 <div class="cert-header">
                   <div class="cert-icon"><i data-lucide="file-check"></i></div>
@@ -764,6 +766,10 @@
 
             <div class="contact-form-wrapper">
               <form id="contact-form" class="contact-form">
+                <div class="form-trap" aria-hidden="true">
+                  <label for="contact-company">Company</label>
+                  <input id="contact-company" type="text" name="company" tabindex="-1" autocomplete="off" />
+                </div>
                 <div class="form-row">
                   <div class="form-group">
                     <label
@@ -896,7 +902,7 @@
     </footer>
 
     <script src="lucide.min.js"></script>
-    <script src="script.js"></script>
+    <script src="script.js?v=20261201"></script>
     <script>
       // Initialize Lucide Icons
       if (window.lucide) {

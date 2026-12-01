@@ -930,6 +930,7 @@ body:not(.dark) .skill-bar-wrap {
 
 .cert-preview {
     width: 100%;
+    height: auto;
     border-radius: 0.5rem;
     margin-bottom: 1rem;
     object-fit: cover;
@@ -1588,4 +1589,13 @@ textarea.form-input {
             -webkit-backdrop-filter: blur(10px) saturate(150%) brightness(1.05) !important;
         }
     }
+}
+
+/* Aloqa formasidagi bot tuzog'i: odamga ko'rinmaydi */
+.form-trap {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
 }
