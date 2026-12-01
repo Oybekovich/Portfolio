@@ -1599,3 +1599,14 @@ textarea.form-input {
     height: 1px;
     overflow: hidden;
 }
+
+/* Ishga tushgan loyihalarda ishlatilgan texnologiyalar (darajasiz) */
+.skills-extra {
+    margin-top: 2rem;
+}
+
+.skills-extra-title {
+    font-weight: 600;
+    margin: 0 0 0.75rem;
+    color: var(--text-muted);
+}

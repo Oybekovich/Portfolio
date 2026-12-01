@@ -1,6 +1,6 @@
 # Portfolio — oybekovic.uz
 
-A'lobek Olimboyevning shaxsiy portfolio sayti: loyihalar, sertifikatlar, CV va aloqa formasi. Uch tilda (EN / UZ / RU), tungi va kunduzgi rejim bilan.
+Olimboyev A'lobek Oybekovichning shaxsiy portfolio sayti: loyihalar, sertifikatlar, CV va aloqa formasi. Uch tilda (EN / UZ / RU), tungi va kunduzgi rejim bilan.
 
 ## Tuzilishi
 
