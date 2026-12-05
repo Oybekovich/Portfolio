@@ -1791,3 +1791,163 @@ body:not(.dark) .stack-chip {
         transform: none;
     }
 }
+
+/* ====================================================
+   "Takomillashtirilmoqda" — bo'lim vaqtincha xiralashtirilgan.
+   Olib tashlash: index.html dagi .refining o'ramini va shu blokni o'chiring.
+   ==================================================== */
+.refining {
+    position: relative;
+}
+
+.refining-content {
+    filter: blur(7px) saturate(0.85);
+    opacity: 0.55;
+    pointer-events: none;
+    user-select: none;
+}
+
+.refining-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding-top: clamp(2rem, 12vh, 8rem);
+    z-index: 5;
+}
+
+/* Uzun bo'limda (telefonda) yozuv ekranda qolsin */
+.refining-badge {
+    position: sticky;
+    top: 40vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    max-width: calc(100% - 2rem);
+    padding: 1.75rem 2.25rem;
+    border-radius: 1.25rem;
+    text-align: center;
+    border: 1px solid rgba(249, 115, 22, 0.3);
+    background: rgba(255, 255, 255, 0.75);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    backdrop-filter: blur(16px) saturate(160%);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.5),
+        0 20px 50px rgba(0, 0, 0, 0.12),
+        0 0 0 6px rgba(249, 115, 22, 0.06);
+    animation: refining-float 4s ease-in-out infinite;
+}
+
+body.dark .refining-badge {
+    background: rgba(20, 20, 22, 0.7);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.1),
+        0 20px 50px rgba(0, 0, 0, 0.5),
+        0 0 40px rgba(249, 115, 22, 0.12);
+}
+
+/* Aylanib turuvchi halqa ichida kalit belgisi */
+.refining-spinner {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 50%;
+    color: var(--accent);
+    background: rgba(249, 115, 22, 0.1);
+}
+
+.refining-spinner::before {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, transparent 0 55%, var(--accent) 100%);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+    animation: refining-spin 1.4s linear infinite;
+}
+
+.refining-spinner svg {
+    animation: refining-tilt 2.8s ease-in-out infinite;
+}
+
+/* Matn ustidan o'tadigan yorug'lik */
+.refining-title {
+    margin: 0;
+    font-size: 1.375rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    background: linear-gradient(100deg, var(--text-color) 0%, var(--text-color) 40%, var(--accent) 50%, var(--text-color) 60%, var(--text-color) 100%);
+    background-size: 250% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: refining-shine 3s linear infinite;
+}
+
+.refining-dots span {
+    display: inline-block;
+    color: var(--accent);
+    -webkit-text-fill-color: var(--accent);
+    animation: refining-dot 1.4s ease-in-out infinite;
+}
+
+.refining-dots span:nth-child(2) { animation-delay: 0.2s; }
+.refining-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+.refining-sub {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+
+@keyframes refining-spin { to { transform: rotate(360deg); } }
+
+@keyframes refining-tilt {
+    0%, 100% { transform: rotate(0deg); }
+    50% { transform: rotate(-25deg); }
+}
+
+@keyframes refining-shine {
+    from { background-position: 125% 0; }
+    to { background-position: -125% 0; }
+}
+
+@keyframes refining-dot {
+    0%, 80%, 100% { opacity: 0.2; transform: translateY(0); }
+    40% { opacity: 1; transform: translateY(-3px); }
+}
+
+@keyframes refining-float {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -6px; }
+}
+
+@media (max-width: 480px) {
+    .refining-badge {
+        padding: 1.4rem 1.5rem;
+    }
+
+    .refining-title {
+        font-size: 1.15rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .refining-badge,
+    .refining-spinner::before,
+    .refining-spinner svg,
+    .refining-title,
+    .refining-dots span {
+        animation: none;
+    }
+
+    .refining-title {
+        color: var(--text-color);
+        background: none;
+    }
+}
