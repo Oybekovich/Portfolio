@@ -12,7 +12,6 @@ Olimboyev A'lobek Oybekovichning shaxsiy portfolio sayti: loyihalar, sertifikatl
 | `api/contact.js` | Vercel serverless funksiyasi: aloqa formasidan kelgan xabarni Telegram botga yuboradi |
 | `cv.html`, `cv.pdf` | Rezyume |
 | `certs/` | Sertifikat rasmlari (WebP) |
-| `lucide.min.js` | Ikonkalar kutubxonasi (mahalliy nusxa) |
 
 Build bosqichi yo'q: oddiy statik fayllar va bitta serverless funksiya.
 

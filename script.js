@@ -1,3 +1,5 @@
+document.getElementById('year').textContent = new Date().getFullYear();
+
 // --- Theme Management ---
 const themeToggle = document.getElementById('theme-toggle');
 const body = document.getElementById('body');
@@ -20,9 +22,11 @@ const langTexts = document.querySelectorAll('.lang-text');
 const langPill = document.getElementById('lang-pill');
 
 // Set active lang logic
-function setLanguage(lang) {
-    // Update texts
-    langTexts.forEach(el => {
+// instant=true: sahifa ochilganda pill animatsiyasiz joyiga qo'yiladi (layout shift bo'lmasin).
+function setLanguage(lang, instant = false) {
+    // HTML allaqachon inglizcha — ochilishda 'en' bo'lsa matnlarni qayta yozish shart emas
+    const needsText = !(instant && lang === 'en');
+    if (needsText) langTexts.forEach(el => {
         const textObject = el.dataset;
         if (textObject[lang]) {
             // For elements that might have icons inside, we just safely change textContent.
@@ -36,26 +40,28 @@ function setLanguage(lang) {
     // currently using label text in our HTML structure
 
     // Update active state
-    langBtns.forEach((btn, index) => {
-        if (btn.dataset.lang === lang) {
-            btn.classList.add('active');
-            // Move the pill indicator background accurately across button elements
-            langPill.style.transform = `translateX(${btn.offsetLeft}px)`;
-            langPill.style.width = `${btn.offsetWidth}px`;
-        } else {
-            btn.classList.remove('active');
-        }
+    let activeBtn = null;
+    langBtns.forEach(btn => {
+        const isActive = btn.dataset.lang === lang;
+        btn.classList.toggle('active', isActive);
+        if (isActive) activeBtn = btn;
     });
+    if (activeBtn) {
+        // O'lchamlar bir marta o'qiladi, keyin yoziladi (majburiy reflow kamroq)
+        const left = activeBtn.offsetLeft;
+        const width = activeBtn.offsetWidth;
+        if (instant) langPill.style.transition = 'none';
+        langPill.style.transform = `translateX(${left}px)`;
+        langPill.style.width = `${width}px`;
+        if (instant) requestAnimationFrame(() => { langPill.style.transition = ''; });
+    }
 
     document.documentElement.lang = lang;
     localStorage.setItem('lang', lang);
 }
 
-// Initial setup for language pill
-setTimeout(() => {
-    const defaultLang = localStorage.getItem('lang') || 'en';
-    setLanguage(defaultLang);
-}, 100);
+// Initial setup for language pill (script defer bilan yuklanadi — DOM tayyor)
+setLanguage(localStorage.getItem('lang') || 'en', true);
 
 langBtns.forEach(btn => {
     btn.addEventListener('click', () => {
