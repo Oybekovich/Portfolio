@@ -1351,7 +1351,7 @@ textarea.form-input {
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
     
     /* 1. LIQUID GLASS BASE EFFECT FOR CARDS & CONTAINERS */
-    .navbar, .cert-card, .contact-method-card,
+    .navbar, .project-card, .skill-card, .cert-card, .contact-method-card, 
     .contact-form {
         position: relative; /* Before pseudo-element uchun */
         background: rgba(255, 255, 255, 0.08) !important;
@@ -1376,6 +1376,8 @@ textarea.form-input {
 
     /* Dark Mode Glass Modifications */
     body.dark .navbar, 
+    body.dark .project-card, 
+    body.dark .skill-card, 
     body.dark .cert-card, 
     body.dark .contact-method-card, 
     body.dark .contact-form {
@@ -1401,6 +1403,8 @@ textarea.form-input {
     }
 
     /* 4. SPECULAR HIGHLIGHT (Yuqori yorug'lik effektlari) */
+    .project-card::before, 
+    .skill-card::before, 
     .cert-card::before, 
     .contact-method-card::before, 
     .contact-form::before,
@@ -1419,6 +1423,8 @@ textarea.form-input {
         z-index: 0;
     }
     
+    body.dark .project-card::before, 
+    body.dark .skill-card::before, 
     body.dark .cert-card::before, 
     body.dark .contact-method-card::before, 
     body.dark .contact-form::before,
@@ -1432,7 +1438,7 @@ textarea.form-input {
     }
     
     /* Make content sit above the specular highlight */
-    .cert-card > *, 
+    .project-card > *, .skill-card > *, .cert-card > *, 
     .contact-method-card > *, .contact-form > *, .btn > * {
         position: relative;
         z-index: 1;
@@ -1499,6 +1505,8 @@ textarea.form-input {
         100% { transform: translateX(200%) skewX(-15deg); }
     }
 
+    .project-card:hover::after, 
+    .skill-card:hover::after, 
     .cert-card:hover::after, 
     .btn:hover::after {
         content: '';
@@ -1516,6 +1524,8 @@ textarea.form-input {
         z-index: 2;
     }
 
+    body.dark .project-card:hover::after, 
+    body.dark .skill-card:hover::after, 
     body.dark .cert-card:hover::after, 
     body.dark .btn:hover::after {
         background: linear-gradient(
@@ -1571,7 +1581,7 @@ textarea.form-input {
     }
 
     @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-        .navbar, .cert-card, .contact-method-card,
+        .navbar, .project-card, .skill-card, .cert-card, .contact-method-card, 
         .contact-form {
             backdrop-filter: blur(10px) saturate(150%) brightness(1.05) !important;
             -webkit-backdrop-filter: blur(10px) saturate(150%) brightness(1.05) !important;
@@ -1783,362 +1793,161 @@ body:not(.dark) .stack-chip {
 }
 
 /* ====================================================
-   LIQUID GLASS (Skills va Projects)
-   Haqiqiy sinish (refraction) liquid-glass.js da: u har kartaga
-   --lg-filter (SVG filtr) beradi. Bu yerda — shisha qatlamlari:
-   tiniqlik, chetdagi yorug' hoshiya, ichki soya va sichqoncha nuri.
+   "Takomillashtirilmoqda" — bo'lim vaqtincha xiralashtirilgan.
+   Olib tashlash: index.html dagi .refining o'ramini va shu blokni o'chiring.
    ==================================================== */
-
-/* --- Orqa sahna: sinish ko'zga tashlanishi uchun shisha ortida naqsh bo'lishi kerak --- */
-.lg-section {
+.refining {
     position: relative;
-    overflow: hidden;
-    --lg-line: rgba(255, 255, 255, 0.1);
-    --lg-orb-alpha: 0.42;
 }
 
-body:not(.dark) .lg-section {
-    --lg-line: rgba(17, 24, 39, 0.09);
-    --lg-orb-alpha: 0.3;
-}
-
-.lg-section > .container {
-    position: relative;
-    z-index: 1;
-}
-
-.lg-scene {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    overflow: hidden;
+.refining-content {
+    filter: blur(7px) saturate(0.85);
+    opacity: 0.55;
     pointer-events: none;
+    user-select: none;
 }
 
-.lg-scene::before {
-    content: "";
+.refining-overlay {
     position: absolute;
     inset: 0;
-    background-image:
-        linear-gradient(var(--lg-line) 1px, transparent 1px),
-        linear-gradient(90deg, var(--lg-line) 1px, transparent 1px);
-    background-size: 40px 40px;
-    background-position: center top;
-    -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 45%, #000 35%, transparent 100%);
-    mask-image: radial-gradient(ellipse 85% 75% at 50% 45%, #000 35%, transparent 100%);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding-top: clamp(2rem, 12vh, 8rem);
+    z-index: 5;
 }
 
-.lg-orb {
-    position: absolute;
-    width: min(46rem, 70vw);
-    aspect-ratio: 1;
+/* Uzun bo'limda (telefonda) yozuv ekranda qolsin */
+.refining-badge {
+    position: sticky;
+    top: 40vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    max-width: calc(100% - 2rem);
+    padding: 1.75rem 2.25rem;
+    border-radius: 1.25rem;
+    text-align: center;
+    border: 1px solid rgba(249, 115, 22, 0.3);
+    background: rgba(255, 255, 255, 0.75);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    backdrop-filter: blur(16px) saturate(160%);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.5),
+        0 20px 50px rgba(0, 0, 0, 0.12),
+        0 0 0 6px rgba(249, 115, 22, 0.06);
+    animation: refining-float 4s ease-in-out infinite;
+}
+
+body.dark .refining-badge {
+    background: rgba(20, 20, 22, 0.7);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.1),
+        0 20px 50px rgba(0, 0, 0, 0.5),
+        0 0 40px rgba(249, 115, 22, 0.12);
+}
+
+/* Aylanib turuvchi halqa ichida kalit belgisi */
+.refining-spinner {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
     border-radius: 50%;
-    opacity: var(--lg-orb-alpha);
-    animation: lg-drift 26s ease-in-out infinite alternate;
-    animation-play-state: paused;
+    color: var(--accent);
+    background: rgba(249, 115, 22, 0.1);
 }
 
-.lg-playing .lg-orb {
-    animation-play-state: running;
-}
-
-.lg-orb--a {
-    top: -12%;
-    left: -10%;
-    background: radial-gradient(circle, #f97316 0%, rgba(249, 115, 22, 0.35) 35%, transparent 68%);
-}
-
-.lg-orb--b {
-    top: 30%;
-    right: -14%;
-    background: radial-gradient(circle, #ec4899 0%, rgba(236, 72, 153, 0.3) 35%, transparent 68%);
-    animation-duration: 31s;
-    animation-delay: -9s;
-}
-
-.lg-orb--c {
-    bottom: -22%;
-    left: 28%;
-    width: min(38rem, 60vw);
-    background: radial-gradient(circle, #6366f1 0%, rgba(99, 102, 241, 0.3) 35%, transparent 68%);
-    animation-duration: 35s;
-    animation-delay: -17s;
-}
-
-@keyframes lg-drift {
-    0% { transform: translate3d(0, 0, 0) scale(1); }
-    50% { transform: translate3d(8%, 10%, 0) scale(1.12); }
-    100% { transform: translate3d(-6%, 4%, 0) scale(0.95); }
-}
-
-/* --- Shisha karta --- */
-.lg-section .lg {
-    --lg-tint: rgba(255, 255, 255, 0.04);
-    --lg-rim: rgba(255, 255, 255, 0.75);
-    --lg-rim-soft: rgba(255, 255, 255, 0.12);
-    position: relative;
-    overflow: hidden;
-    background: var(--lg-tint);
-    border: 1px solid transparent;
-    /* Zaxira (Safari, Firefox va JS ishga tushguncha): kuchli muzli shisha */
-    -webkit-backdrop-filter: blur(18px) saturate(180%) brightness(1.05);
-    backdrop-filter: blur(18px) saturate(180%) brightness(1.05);
-    box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.16),
-        inset 0 0 0 1px rgba(255, 255, 255, 0.05),
-        inset 0 -14px 28px -22px rgba(255, 255, 255, 0.35),
-        0 18px 44px -14px rgba(0, 0, 0, 0.6);
-    transition:
-        transform 0.55s cubic-bezier(0.2, 0.9, 0.25, 1.15),
-        box-shadow 0.4s ease,
-        background-color 0.4s ease;
-}
-
-body:not(.dark) .lg-section .lg {
-    --lg-tint: rgba(255, 255, 255, 0.38);
-    --lg-rim: rgba(255, 255, 255, 1);
-    --lg-rim-soft: rgba(255, 255, 255, 0.35);
-    box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.9),
-        inset 0 -14px 28px -22px rgba(255, 255, 255, 0.9),
-        0 0 0 1px rgba(17, 24, 39, 0.06),
-        0 18px 40px -16px rgba(17, 24, 39, 0.28);
-}
-
-/* Haqiqiy sinish: blur kam — orqadagi chiziqlar ko'rinib, chetda egiladi */
-.lg-refract .lg-section .lg {
-    -webkit-backdrop-filter: blur(1.5px) var(--lg-filter, ) saturate(175%) brightness(1.07);
-    backdrop-filter: blur(1.5px) var(--lg-filter, ) saturate(175%) brightness(1.07);
-}
-
-.lg-refract body:not(.dark) .lg-section .lg {
-    -webkit-backdrop-filter: blur(2px) var(--lg-filter, ) saturate(160%) brightness(1.04);
-    backdrop-filter: blur(2px) var(--lg-filter, ) saturate(160%) brightness(1.04);
-}
-
-/* Chetdagi yorug' hoshiya — yorug'lik burchagi sichqonchaga ergashadi */
-.lg-section .lg::before {
+.refining-spinner::before {
     content: "";
     position: absolute;
-    inset: 0;
-    height: auto;
-    padding: 1.25px;
-    border-radius: inherit;
-    opacity: 1;
-    background: linear-gradient(
-        var(--lg-angle, 135deg),
-        var(--lg-rim) 0%,
-        var(--lg-rim-soft) 22%,
-        transparent 45%,
-        transparent 58%,
-        var(--lg-rim-soft) 80%,
-        rgba(255, 255, 255, 0.55) 100%
-    );
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-    pointer-events: none;
-    z-index: 2;
-    transition: opacity 0.4s ease;
+    inset: -3px;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, transparent 0 55%, var(--accent) 100%);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+    animation: refining-spin 1.4s linear infinite;
 }
 
-/* Sichqoncha nuri — shisha ichida yumshoq dog' */
-.lg-section .lg::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: radial-gradient(
-        460px circle at var(--mx, 50%) var(--my, -20%),
-        rgba(255, 255, 255, 0.11),
-        transparent 45%
-    );
-    opacity: 0;
-    pointer-events: none;
-    z-index: 0;
-    transition: opacity 0.4s ease;
+.refining-spinner svg {
+    animation: refining-tilt 2.8s ease-in-out infinite;
 }
 
-body:not(.dark) .lg-section .lg::after {
-    background: radial-gradient(
-        460px circle at var(--mx, 50%) var(--my, -20%),
-        rgba(255, 255, 255, 0.6),
-        transparent 45%
-    );
+/* Matn ustidan o'tadigan yorug'lik */
+.refining-title {
+    margin: 0;
+    font-size: 1.375rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    background: linear-gradient(100deg, var(--text-color) 0%, var(--text-color) 40%, var(--accent) 50%, var(--text-color) 60%, var(--text-color) 100%);
+    background-size: 250% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: refining-shine 3s linear infinite;
 }
 
-.lg-section .lg.lg-lit::after {
-    opacity: 1;
+.refining-dots span {
+    display: inline-block;
+    color: var(--accent);
+    -webkit-text-fill-color: var(--accent);
+    animation: refining-dot 1.4s ease-in-out infinite;
 }
 
-.lg-section .lg > * {
-    position: relative;
-    z-index: 1;
-}
+.refining-dots span:nth-child(2) { animation-delay: 0.2s; }
+.refining-dots span:nth-child(3) { animation-delay: 0.4s; }
 
-.lg-section .project-hover-glow {
-    display: none;
-}
-
-/* Ko'tarilish — prujinali, iOS'dagidek; bosilganda biroz siqiladi */
-.lg-section .lg:hover {
-    border-color: transparent;
-    transform: translateY(-6px);
-    box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.22),
-        inset 0 0 0 1px rgba(249, 115, 22, 0.18),
-        inset 0 -14px 28px -22px rgba(255, 255, 255, 0.45),
-        0 28px 60px -18px rgba(0, 0, 0, 0.7),
-        0 12px 40px -20px rgba(249, 115, 22, 0.45);
-}
-
-body:not(.dark) .lg-section .lg:hover {
-    box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 1),
-        inset 0 -14px 28px -22px rgba(255, 255, 255, 1),
-        0 0 0 1px rgba(249, 115, 22, 0.25),
-        0 26px 50px -18px rgba(17, 24, 39, 0.3),
-        0 12px 36px -20px rgba(249, 115, 22, 0.5);
-}
-
-.lg-section .lg:active {
-    transform: translateY(-3px) scale(0.985);
-    transition-duration: 0.18s;
-}
-
-/* --- Skills sayqali --- */
-.lg-section .skill-card {
-    padding: 1.4rem 1.5rem 1.5rem;
-    border-radius: 1.5rem;
-}
-
-.skill-header {
-    margin-bottom: 1.1rem;
-}
-
-.skill-pct {
-    margin-left: auto;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.8125rem;
-    font-weight: 600;
+.refining-sub {
+    margin: 0;
+    font-size: 0.9rem;
     color: var(--text-muted);
-    font-variant-numeric: tabular-nums;
 }
 
-.lg-section .skill-icon,
-.lg-section .project-icon,
-.lg-section .stack-group-icon {
-    background: linear-gradient(160deg, rgba(249, 115, 22, 0.22), rgba(249, 115, 22, 0.08));
-    box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.25),
-        inset 0 0 0 1px rgba(249, 115, 22, 0.22),
-        0 6px 16px -8px rgba(249, 115, 22, 0.6);
+@keyframes refining-spin { to { transform: rotate(360deg); } }
+
+@keyframes refining-tilt {
+    0%, 100% { transform: rotate(0deg); }
+    50% { transform: rotate(-25deg); }
 }
 
-.lg-section .skill-icon svg,
-.lg-section .project-icon svg {
-    display: block;
+@keyframes refining-shine {
+    from { background-position: 125% 0; }
+    to { background-position: -125% 0; }
 }
 
-.lg-section .skill-bar-wrap {
-    height: 0.6rem;
-    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+@keyframes refining-dot {
+    0%, 80%, 100% { opacity: 0.2; transform: translateY(0); }
+    40% { opacity: 1; transform: translateY(-3px); }
 }
 
-body:not(.dark) .lg-section .skill-bar-wrap {
-    background-color: rgba(17, 24, 39, 0.08);
-    box-shadow: inset 0 1px 2px rgba(17, 24, 39, 0.15);
+@keyframes refining-float {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -6px; }
 }
 
-/* To'ldiruvchi — yaltiroq suyuqlik */
-.lg-section .skill-bar {
-    position: relative;
-    border-radius: inherit;
-    background: linear-gradient(90deg, #fdba74 0%, #fb923c 30%, #f97316 70%, #ea580c 100%);
-    box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.55),
-        inset 0 -1px 0 rgba(0, 0, 0, 0.15),
-        0 0 14px rgba(249, 115, 22, 0.55);
-    transition: width 1.4s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.lg-section .skill-bar::after {
-    content: "";
-    position: absolute;
-    top: 1px;
-    left: 6px;
-    right: 6px;
-    height: 35%;
-    border-radius: 9999px;
-    background: linear-gradient(rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0));
-}
-
-/* --- Stack guruhlari (eski tepa chiziq o'rniga shisha hoshiya) --- */
-.lg-section .stack-group {
-    border-radius: 1.5rem;
-}
-
-/* --- Projects sayqali --- */
-.lg-section .project-card {
-    padding: 1.75rem;
-    border-radius: 1.75rem;
-}
-
-.lg-section .project-tags .tag {
-    background: rgba(255, 255, 255, 0.06);
-    border-color: rgba(255, 255, 255, 0.1);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
-}
-
-body:not(.dark) .lg-section .project-tags .tag {
-    background: rgba(255, 255, 255, 0.55);
-    border-color: rgba(17, 24, 39, 0.08);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1);
-}
-
-/* Qorong'i rejimda ham tugma to'q sariq shisha (yorug' rejimdagidek) */
-body.dark .lg-section .btn-primary {
-    background: linear-gradient(160deg, rgba(251, 146, 60, 0.85), rgba(234, 88, 12, 0.8)) !important;
-    border-color: rgba(255, 255, 255, 0.25) !important;
-    color: #fff;
-    box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.45),
-        0 8px 22px -10px rgba(249, 115, 22, 0.8) !important;
-}
-
-.lg-section .project-link-btn svg {
-    transition: transform 0.3s ease;
-}
-
-.lg-section .project-link-btn:hover svg {
-    transform: translate(2px, -2px);
-}
-
-@media (max-width: 768px) {
-    .lg-section .skill-card,
-    .lg-section .stack-group {
-        border-radius: 1.25rem;
+@media (max-width: 480px) {
+    .refining-badge {
+        padding: 1.4rem 1.5rem;
     }
 
-    .lg-section .project-card {
-        padding: 1.35rem;
-        border-radius: 1.4rem;
-    }
-
-    .lg-scene::before {
-        background-size: 34px 34px;
+    .refining-title {
+        font-size: 1.15rem;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .lg-orb {
+    .refining-badge,
+    .refining-spinner::before,
+    .refining-spinner svg,
+    .refining-title,
+    .refining-dots span {
         animation: none;
     }
 
-    .lg-section .lg,
-    .lg-section .lg:hover,
-    .lg-section .lg:active {
-        transform: none;
-        transition: none;
+    .refining-title {
+        color: var(--text-color);
+        background: none;
     }
 }
