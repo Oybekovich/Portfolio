@@ -8,19 +8,19 @@
 
    Usul:
    1. Har element uchun uning o'lchami va burchak radiusiga mos
-      "siljish xaritasi" (displacement map) canvas'da chiziladi: chetga
-      yaqin piksellar ichkaridan olinadi (qabariq linza qirrasi kabi),
-      o'rtasi tekis qoladi.
+      "siljish xaritasi" (displacement map) canvas'da chiziladi: butun
+      yuza linza kabi biroz kattalashtiradi, chetga yaqin joyda esa
+      tasvir kuchli egiladi (qabariq shisha qirrasi kabi).
    2. Xarita SVG filtrga beriladi (feImage + feDisplacementMap). Qizil,
       yashil va ko'k kanallar biroz har xil kuch bilan siljiydi — chetda
       haqiqiy shishadagidek kamalak hoshiya (chromatic aberration).
-   3. Filtr CSS orqali ulanadi: backdrop-filter: blur() url(#filtr) ...
-   4. Har elementga .lg-rim qatlami qo'shiladi: qirradagi yaltiroq va
-      sichqonchaga ergashuvchi yorug'lik (hamma brauzerda).
+   3. Filtr CSS orqali ulanadi: backdrop-filter: url(#filtr) ... — blursiz.
+   4. Har elementga .lg-rim qatlami qo'shiladi: sichqonchaga ergashuvchi
+      yumshoq yorug'lik (hamma brauzerda).
 
    SVG filtrni backdrop-filter ichida faqat Chromium (Chrome, Edge, Opera,
    Android Chrome) chizadi. Safari va Firefox'da sinish bo'lmaydi — ular
-   blur + yaltiroq qirra (zaxira ko'rinish) oladi, sahifa buzilmaydi.
+   eski blur (zaxira ko'rinish) oladi, sahifa buzilmaydi.
    ==================================================== */
 (() => {
     'use strict';
@@ -87,16 +87,10 @@
                     const y = py - r.top;
                     node.style.setProperty('--mx', `${x.toFixed(0)}px`);
                     node.style.setProperty('--my', `${y.toFixed(0)}px`);
-                    // Qirradagi yaltiroq sichqoncha tomonga buriladi
-                    const angle = Math.atan2(y - r.height / 2, x - r.width / 2) * 180 / Math.PI + 90;
-                    node.style.setProperty('--lg-angle', `${angle.toFixed(1)}deg`);
                 });
             });
             node.addEventListener('pointerenter', () => node.classList.add('lg-lit'));
-            node.addEventListener('pointerleave', () => {
-                node.classList.remove('lg-lit');
-                node.style.removeProperty('--lg-angle');
-            });
+            node.addEventListener('pointerleave', () => node.classList.remove('lg-lit'));
         });
     }
 
@@ -147,7 +141,12 @@
     // Xarita yarim o'lchamda chiziladi (4 marta tezroq), feImage uni
     // elementga cho'zadi — qirra baribir silliq chiqadi.
     // R kanal — X bo'yicha siljish, G — Y bo'yicha; 128 = siljish yo'q.
-    function buildMap(w, h, radius, bezel) {
+    // Ikki qatlam qo'shiladi:
+    //   - linza: butun yuza bo'ylab tasvir markaz tomondan olinadi
+    //     (orqadagi narsa biroz kattalashib ko'rinadi);
+    //   - qirra: chetga yaqinlashgan sari tasvir kuchli egiladi.
+    // maxD — xaritadagi eng katta siljish (px), filtr scale shundan.
+    function buildMap(w, h, radius, bezel, edge, lensX, lensY, maxD) {
         const k = 0.5;
         const mw = Math.max(2, Math.round(w * k));
         const mh = Math.max(2, Math.round(h * k));
@@ -159,28 +158,34 @@
         const data = img.data;
         const hw = mw / 2;
         const hh = mh / 2;
-        const r = Math.min(radius * k, hw, hh);
         const b = Math.max(2, bezel * k);
+        // Burchak radiusi qirra kengligidan kichik bo'lsa, burchakda
+        // diagonal "buklanish" chizig'i chiqadi. Shuning uchun xarita
+        // kamida qirra kengligicha yumaloq burchak bilan hisoblanadi.
+        const r = Math.min(Math.max(radius * k, b), hw, hh);
+        const enc = (d) => Math.max(0, Math.min(255, Math.round(128 + (d / maxD) * 127)));
 
         for (let y = 0; y < mh; y++) {
             for (let x = 0; x < mw; x++) {
                 const i = (y * mw + x) * 4;
+                const px = x + 0.5 - hw;
+                const py = y + 0.5 - hh;
+                // Linza: markazdan uzoqlashgan sari ichkaridan olinadi (px — elementda)
+                let dx = -(px / k) * lensX;
+                let dy = -(py / k) * lensY;
+                const f = roundedRectField(px, py, hw, hh, r);
+                const depth = -f.dist; // chetdan ichkariga masofa
+                if (depth < b) {
+                    // Qabariq qirra: chetga yaqin joyda sinish keskin kuchayadi
+                    const t = 1 - Math.max(depth, 0) / b;
+                    const mag = Math.pow(t, 1.7);
+                    dx -= f.nx * mag * edge;
+                    dy -= f.ny * mag * edge;
+                }
+                data[i] = enc(dx);
+                data[i + 1] = enc(dy);
                 data[i + 2] = 128;
                 data[i + 3] = 255;
-                const f = roundedRectField(x + 0.5 - hw, y + 0.5 - hh, hw, hh, r);
-                const depth = -f.dist; // chetdan ichkariga masofa
-                if (depth >= b) {
-                    data[i] = 128;
-                    data[i + 1] = 128;
-                    continue;
-                }
-                // Qabariq qirra: chetga yaqinlashgan sari sinish keskin kuchayadi
-                // (dumaloq linza profili: 1 - sqrt(1 - t^2))
-                const t = 1 - Math.max(depth, 0) / b;
-                const mag = 1 - Math.sqrt(Math.max(0, 1 - t * t));
-                // Tasvir markaz tomondan olinadi (normalga teskari)
-                data[i] = Math.round(128 - f.nx * mag * 127);
-                data[i + 1] = Math.round(128 - f.ny * mag * 127);
             }
         }
         ctx.putImageData(img, 0, 0);
@@ -198,10 +203,14 @@
         if (filters.has(key)) return filters.get(key);
 
         const id = `lg-f${++filterCount}`;
-        // Qirra kengligi: kichik tugmada ham, katta kartada ham tabiiy ko'rinsin
-        const bezel = Math.max(6, Math.min(36, Math.min(w, h) * 0.28));
-        const strength = bezel * 0.9; // eng katta siljish, px
-        const scale = strength * 2;
+        // Qirra keng va kuchli: kichik tugmada ham, katta kartada ham sinish yaqqol ko'rinsin
+        const bezel = Math.max(10, Math.min(90, Math.min(w, h) * 0.42));
+        const edge = bezel * 1.15; // qirradagi eng katta siljish, px
+        // Linza: chetda ko'pi bilan ~28px siljish (keng navbarda ham me'yorida)
+        const lensX = Math.min(0.08, 28 / (w / 2));
+        const lensY = Math.min(0.08, 28 / (h / 2));
+        const maxD = edge + Math.max(lensX * w, lensY * h) / 2 + 1;
+        const scale = maxD * 2 * (255 / 254);
 
         const filter = el('filter', {
             id,
@@ -211,7 +220,7 @@
             'color-interpolation-filters': 'sRGB',
         });
         filter.appendChild(el('feImage', {
-            href: buildMap(w, h, radius, bezel),
+            href: buildMap(w, h, radius, bezel, edge, lensX, lensY, maxD),
             x: '0', y: '0', width: String(w), height: String(h),
             preserveAspectRatio: 'none',
             result: 'map',
@@ -219,9 +228,9 @@
 
         // Kamalak hoshiya: har rang kanali biroz boshqacha sinadi
         const channels = [
-            ['R', scale * 1.04, '1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0'],
+            ['R', scale * 1.07, '1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0'],
             ['G', scale, '0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0'],
-            ['B', scale * 0.96, '0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0'],
+            ['B', scale * 0.93, '0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0'],
         ];
         channels.forEach(([c, s, matrix]) => {
             filter.appendChild(el('feDisplacementMap', {

@@ -1794,71 +1794,38 @@ body:not(.dark) .stack-chip {
 
 /* ====================================================
    LIQUID GLASS — haqiqiy suyuq shisha (liquid-glass.js bilan)
-   - .lg-refract (Chromium): backdrop-filter ichida SVG sinish filtri,
-     blur kamaytirilgan — orqadagi tasvir ko'rinadi va chetda sinadi.
-   - .lg-fallback (Safari, Firefox): blur qoladi, sinish yo'q.
-   - .lg-rim (hamma joyda): qirradagi yaltiroq va sichqoncha nuri.
+   - .lg-refract (Chromium): blur YO'Q. Shisha tiniq, orqadagi tasvir
+     butun yuza bo'ylab biroz kattalashadi (linza) va chetida kuchli
+     sinadi + kamalak hoshiya. Sinish xaritasi JS'da chiziladi.
+   - .lg-fallback (Safari, iPhone, Firefox): bu brauzerlar sinishni
+     chiza olmaydi — u yerda eski blur qoladi.
+   - Oq qirra chiziqlari olib tashlangan (kartalar va navbar yonidagi
+     bo'rtib turgan oq chiziq shulardan edi).
    ==================================================== */
 
-/* Har element uchun blur kuchi: shisha tiniq bo'lsin, lekin matn o'qilsin */
-.navbar { --lg-blur: 10px; }
-.btn, .theme-toggle, .lang-switcher, .social-icon { --lg-blur: 3px; }
-.hero-status-card { --lg-blur: 6px; }
-.skill-card, .stack-group, .cert-card, .project-card,
-.contact-method-card, .contact-form, .hero-image-box { --lg-blur: 2px; }
-.form-input { --lg-blur: 2px; }
-
-html.lg-refract .lg.lg-ready {
-    -webkit-backdrop-filter: blur(var(--lg-blur, 3px)) var(--lg-filter) saturate(170%) brightness(1.06) !important;
-    backdrop-filter: blur(var(--lg-blur, 3px)) var(--lg-filter) saturate(170%) brightness(1.06) !important;
+/* --- 1. Oq qirra chiziqlarini olib tashlash (hamma brauzerda) --- */
+html.lg-on .lg:not(.form-input) {
+    border-color: transparent !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22), 0 2px 8px rgba(0, 0, 0, 0.12) !important;
 }
 
-/* stack-group oldin shishasiz edi — endi u ham shisha */
-html.lg-fallback .stack-group {
-    -webkit-backdrop-filter: blur(16px) saturate(170%);
-    backdrop-filter: blur(16px) saturate(170%);
+html.lg-on body:not(.dark) .lg:not(.form-input) {
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08), 0 2px 8px rgba(0, 0, 0, 0.05) !important;
 }
 
-/* Yaltiroq qirra qatlami */
+html.lg-on .navbar.lg {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25) !important;
+}
+
 html.lg-on .lg > .lg-rim {
     position: absolute !important;
     inset: 0;
     z-index: 3 !important;
     border-radius: inherit;
     pointer-events: none;
-    box-shadow:
-        inset 0 1px 0 0 rgba(255, 255, 255, 0.45),
-        inset 1px 0 0 0 rgba(255, 255, 255, 0.18),
-        inset 0 -1px 0 0 rgba(255, 255, 255, 0.10),
-        inset 0 0 22px rgba(255, 255, 255, 0.05);
 }
 
-/* Qirra bo'ylab yaltiroq: ikki qarama-qarshi burchakda (Apple uslubi),
-   sichqoncha karta ustida bo'lsa uning tomoniga buriladi */
-html.lg-on .lg > .lg-rim::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    padding: 1px;
-    border-radius: inherit;
-    background: conic-gradient(
-        from var(--lg-angle, -45deg),
-        rgba(255, 255, 255, 0.95),
-        rgba(255, 255, 255, 0.10) 18%,
-        rgba(255, 255, 255, 0) 32%,
-        rgba(255, 255, 255, 0.45) 50%,
-        rgba(255, 255, 255, 0) 68%,
-        rgba(255, 255, 255, 0.10) 82%,
-        rgba(255, 255, 255, 0.95)
-    );
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-    opacity: 0.55;
-    transition: opacity 0.3s ease;
-}
-
-/* Sichqonchaga ergashuvchi yumshoq nur */
+/* Sichqonchaga ergashuvchi yumshoq nur (chiziq emas) */
 html.lg-on .lg > .lg-rim::after {
     content: "";
     position: absolute;
@@ -1866,64 +1833,75 @@ html.lg-on .lg > .lg-rim::after {
     border-radius: inherit;
     background: radial-gradient(
         260px circle at var(--mx, 50%) var(--my, 0%),
-        rgba(255, 255, 255, 0.10),
+        rgba(255, 255, 255, 0.08),
         transparent 65%
     );
     opacity: 0;
     transition: opacity 0.3s ease;
 }
 
-html.lg-on .lg.lg-lit > .lg-rim::before { opacity: 0.9; }
 html.lg-on .lg.lg-lit > .lg-rim::after { opacity: 1; }
-
-/* Yorug' mavzuda oq qirra oq fonda yo'qolmasin — pastki soya qo'shiladi */
-html.lg-on body:not(.dark) .lg > .lg-rim {
-    box-shadow:
-        inset 0 1px 0 0 rgba(255, 255, 255, 0.9),
-        inset 1px 0 0 0 rgba(255, 255, 255, 0.5),
-        inset 0 -1px 0 0 rgba(0, 0, 0, 0.06),
-        inset 0 0 22px rgba(255, 255, 255, 0.35);
-}
 
 html.lg-on body:not(.dark) .lg > .lg-rim::after {
     background: radial-gradient(
         260px circle at var(--mx, 50%) var(--my, 0%),
-        rgba(255, 255, 255, 0.45),
+        rgba(255, 255, 255, 0.35),
         transparent 65%
     );
 }
 
-/* To'q sariq tugmada yaltiroq iliqroq */
-html.lg-on .btn-primary > .lg-rim {
-    box-shadow:
-        inset 0 1px 0 0 rgba(255, 220, 190, 0.7),
-        inset 0 -1px 0 0 rgba(120, 40, 0, 0.25),
-        inset 0 0 14px rgba(255, 200, 150, 0.2);
-}
-
-/* Kiritish maydonlari: ichiga element qo'shib bo'lmaydi — qirra soya bilan */
+/* Kiritish maydonlari: yupqa bir xil chegara, oq ichki chiziqsiz */
 html.lg-on .form-input.lg {
-    box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.10),
-        inset 0 -1px 0 rgba(255, 255, 255, 0.04),
-        inset 0 2px 6px rgba(0, 0, 0, 0.18) !important;
+    border: 1px solid rgba(255, 255, 255, 0.10) !important;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.18) !important;
 }
 
 html.lg-on body:not(.dark) .form-input.lg {
-    box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.9),
-        inset 0 2px 6px rgba(0, 0, 0, 0.06) !important;
+    border-color: rgba(0, 0, 0, 0.10) !important;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.06) !important;
 }
 
 html.lg-on .form-input.lg:focus {
-    box-shadow:
-        0 0 0 3px rgba(249, 115, 22, 0.2),
-        inset 0 1px 0 rgba(255, 255, 255, 0.12),
-        inset 0 2px 6px rgba(0, 0, 0, 0.12) !important;
+    border-color: var(--accent) !important;
+    box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.2), inset 0 2px 6px rgba(0, 0, 0, 0.12) !important;
 }
 
-/* Shisha ostidagi fon: sinish ko'rinishi uchun bo'limlarda yengil
-   nuqtali to'r va to'q sariq nur (harakatsiz) */
+/* --- 2. Sinish: blursiz (faqat Chromium) --- */
+html.lg-refract .lg.lg-ready {
+    -webkit-backdrop-filter: var(--lg-filter) saturate(160%) brightness(1.05) !important;
+    backdrop-filter: var(--lg-filter) saturate(160%) brightness(1.05) !important;
+}
+
+/* Shisha juda tiniq: o'z rangi deyarli yo'q, orqasi to'liq ko'rinadi */
+html.lg-refract body.dark .lg.lg-ready:not(.navbar):not(.btn-primary):not(.form-input) {
+    background: rgba(255, 255, 255, 0.025) !important;
+}
+
+html.lg-refract body:not(.dark) .lg.lg-ready:not(.navbar):not(.btn-primary):not(.form-input) {
+    background: rgba(255, 255, 255, 0.18) !important;
+}
+
+/* Navbar: blur yo'q, menyu o'qilishi uchun foni to'qroq —
+   ostidagi narsa baribir ko'rinadi va chetida sinadi */
+html.lg-refract body.dark .navbar.lg-ready {
+    background: rgba(9, 9, 11, 0.74) !important;
+}
+
+html.lg-refract body:not(.dark) .navbar.lg-ready {
+    background: rgba(255, 255, 255, 0.76) !important;
+}
+
+/* Kichik boshqaruvlar (til, mavzu, ijtimoiy belgilar) ko'rinib tursin */
+html.lg-refract body.dark :is(.theme-toggle, .lang-switcher, .social-icon).lg-ready {
+    background: rgba(255, 255, 255, 0.07) !important;
+}
+
+html.lg-refract body:not(.dark) :is(.theme-toggle, .lang-switcher, .social-icon).lg-ready {
+    background: rgba(255, 255, 255, 0.45) !important;
+}
+
+/* --- 3. Shisha ostidagi fon: sinish ko'rinishi uchun bo'limlarda
+   to'r chiziqlari, nuqtalar va to'q sariq nur (harakatsiz) --- */
 #skills,
 #certificates,
 #projects,
@@ -1942,11 +1920,14 @@ html.lg-on .form-input.lg:focus {
     z-index: -1;
     pointer-events: none;
     background:
-        radial-gradient(520px circle at 12% 18%, rgba(249, 115, 22, 0.10), transparent 70%),
-        radial-gradient(460px circle at 88% 82%, rgba(249, 115, 22, 0.07), transparent 70%),
-        radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1.6px) 0 0 / 24px 24px;
-    -webkit-mask: radial-gradient(ellipse 85% 75% at 50% 50%, #000 40%, transparent 100%);
-    mask: radial-gradient(ellipse 85% 75% at 50% 50%, #000 40%, transparent 100%);
+        radial-gradient(420px circle at 14% 22%, rgba(249, 115, 22, 0.22), transparent 70%),
+        radial-gradient(380px circle at 86% 78%, rgba(249, 115, 22, 0.16), transparent 70%),
+        radial-gradient(300px circle at 60% 35%, rgba(255, 255, 255, 0.05), transparent 70%),
+        linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px) 0 0 / 48px 48px,
+        linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px) 0 0 / 48px 48px,
+        radial-gradient(rgba(255, 255, 255, 0.16) 1.2px, transparent 1.8px) 24px 24px / 48px 48px;
+    -webkit-mask: radial-gradient(ellipse 90% 80% at 50% 50%, #000 45%, transparent 100%);
+    mask: radial-gradient(ellipse 90% 80% at 50% 50%, #000 45%, transparent 100%);
 }
 
 body:not(.dark) #skills::before,
@@ -1954,9 +1935,11 @@ body:not(.dark) #certificates::before,
 body:not(.dark) #projects::before,
 body:not(.dark) #contact::before {
     background:
-        radial-gradient(520px circle at 12% 18%, rgba(249, 115, 22, 0.12), transparent 70%),
-        radial-gradient(460px circle at 88% 82%, rgba(249, 115, 22, 0.08), transparent 70%),
-        radial-gradient(rgba(0, 0, 0, 0.08) 1px, transparent 1.6px) 0 0 / 24px 24px;
+        radial-gradient(420px circle at 14% 22%, rgba(249, 115, 22, 0.22), transparent 70%),
+        radial-gradient(380px circle at 86% 78%, rgba(249, 115, 22, 0.16), transparent 70%),
+        linear-gradient(rgba(0, 0, 0, 0.07) 1px, transparent 1px) 0 0 / 48px 48px,
+        linear-gradient(90deg, rgba(0, 0, 0, 0.07) 1px, transparent 1px) 0 0 / 48px 48px,
+        radial-gradient(rgba(0, 0, 0, 0.16) 1.2px, transparent 1.8px) 24px 24px / 48px 48px;
 }
 
 @media (prefers-reduced-transparency: reduce) {
