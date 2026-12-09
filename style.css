@@ -80,8 +80,6 @@ body {
     top: 0;
     width: 100%;
     z-index: 50;
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
     background-color: transparent;
     border-bottom: 1px solid var(--border-color);
 }
@@ -402,8 +400,6 @@ body:not(.dark) .icon-sun {
     
     /* Liquid Glass Effect */
     background: rgba(255, 255, 255, 0.05);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05), inset 0 0 0 1px rgba(255, 255, 255, 0.2);
     position: relative;
     overflow: hidden;
@@ -565,8 +561,6 @@ body.dark .social-icon::before {
     border: 1px solid var(--border-color);
     /* removed overflow: hidden to allow 3D pop out */
     background-color: var(--card-bg);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -644,8 +638,6 @@ body.dark .social-icon::before {
     right: 1rem;
     padding: 1rem;
     background-color: rgba(0, 0, 0, 0.4);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
     border-radius: 1rem;
     border: 1px solid var(--border-color);
     color: #fff;
@@ -822,8 +814,6 @@ body:not(.dark) .skill-bar-wrap {
     border-radius: 1rem;
     border: 1px solid var(--border-color);
     background-color: var(--card-bg);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
     transition: var(--transition);
     position: relative;
     overflow: hidden;
@@ -962,7 +952,6 @@ body:not(.dark) .skill-bar-wrap {
     border-radius: 1.5rem;
     border: 1px solid var(--border-color);
     background-color: var(--card-bg);
-    backdrop-filter: blur(4px);
     transition: var(--transition);
     overflow: hidden;
     display: flex;
@@ -1355,8 +1344,6 @@ textarea.form-input {
     .contact-form {
         position: relative; /* Before pseudo-element uchun */
         background: rgba(255, 255, 255, 0.08) !important;
-        backdrop-filter: blur(20px) saturate(180%) brightness(1.1) !important;
-        -webkit-backdrop-filter: blur(20px) saturate(180%) brightness(1.1) !important;
         border: 1px solid rgba(255, 255, 255, 0.25) !important;
         border-top: 1px solid rgba(255, 255, 255, 0.45) !important;
         border-left: 1px solid rgba(255, 255, 255, 0.35) !important;
@@ -1449,8 +1436,6 @@ textarea.form-input {
         position: relative;
         border-radius: 50px !important;
         background: rgba(255, 255, 255, 0.1) !important;
-        backdrop-filter: blur(16px) saturate(180%) brightness(1.1) !important;
-        -webkit-backdrop-filter: blur(16px) saturate(180%) brightness(1.1) !important;
         border: 1px solid rgba(255, 255, 255, 0.3) !important;
         border-top: 1px solid rgba(255, 255, 255, 0.5) !important;
         box-shadow: 
@@ -1480,8 +1465,6 @@ textarea.form-input {
         background: rgba(255, 255, 255, 0.05) !important;
         border: 1px solid rgba(255, 255, 255, 0.1) !important;
         border-radius: 12px !important;
-        backdrop-filter: blur(10px) !important;
-        -webkit-backdrop-filter: blur(10px) !important;
         color: var(--text-color) !important;
         box-shadow: inset 0 2px 4px rgba(0,0,0,0.05) !important;
         transition: all 0.3s ease;
@@ -1580,13 +1563,6 @@ textarea.form-input {
         order: 2;
     }
 
-    @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-        .navbar, .project-card, .skill-card, .cert-card, .contact-method-card, 
-        .contact-form {
-            backdrop-filter: blur(10px) saturate(150%) brightness(1.05) !important;
-            -webkit-backdrop-filter: blur(10px) saturate(150%) brightness(1.05) !important;
-        }
-    }
 }
 
 /* Aloqa formasidagi bot tuzog'i: odamga ko'rinmaydi */
@@ -1794,11 +1770,14 @@ body:not(.dark) .stack-chip {
 
 /* ====================================================
    LIQUID GLASS — haqiqiy suyuq shisha (liquid-glass.js bilan)
-   - .lg-refract (Chromium): blur YO'Q. Shisha tiniq, orqadagi tasvir
-     butun yuza bo'ylab biroz kattalashadi (linza) va chetida kuchli
-     sinadi + kamalak hoshiya. Sinish xaritasi JS'da chiziladi.
-   - .lg-fallback (Safari, iPhone, Firefox): bu brauzerlar sinishni
-     chiza olmaydi — u yerda eski blur qoladi.
+   - Blur hech qayerda yo'q.
+   - .lg-refract (Chromium): sinish backdrop-filter ichidagi SVG filtr bilan:
+     orqadagi tasvir butun yuza bo'ylab biroz kattalashadi (linza) va
+     chetida kuchli sinadi + kamalak hoshiya.
+   - .lg-moz (Firefox): Firefox backdrop-filter'da url() ni chizmaydi.
+     Shisha ichiga orqa fonning jonli nusxasi (-moz-element) qo'yiladi
+     (.lg-lens) va o'sha filter: url() bilan sindiriladi.
+   - .lg-fallback (Safari, iPhone): sinish imkonsiz — faqat tiniq rang.
    - Oq qirra chiziqlari olib tashlangan (kartalar va navbar yonidagi
      bo'rtib turgan oq chiziq shulardan edi).
    ==================================================== */
@@ -1866,38 +1845,65 @@ html.lg-on .form-input.lg:focus {
     box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.2), inset 0 2px 6px rgba(0, 0, 0, 0.12) !important;
 }
 
-/* --- 2. Sinish: blursiz (faqat Chromium) --- */
+/* --- 2. Blur yo'q — hech bir brauzerda --- */
+html.lg-on .lg {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
+/* Shishaning o'z rangi (tint): juda tiniq, orqasi to'liq ko'rinadi */
+html.lg-on body.dark .lg { --lg-tint: rgba(255, 255, 255, 0.025); }
+html.lg-on body:not(.dark) .lg { --lg-tint: rgba(255, 255, 255, 0.18); }
+
+/* Kichik boshqaruvlar (til, mavzu, ijtimoiy belgilar) ko'rinib tursin */
+html.lg-on body.dark :is(.theme-toggle, .lang-switcher, .social-icon).lg { --lg-tint: rgba(255, 255, 255, 0.07); }
+html.lg-on body:not(.dark) :is(.theme-toggle, .lang-switcher, .social-icon).lg { --lg-tint: rgba(255, 255, 255, 0.45); }
+
+/* Navbar: blur yo'q, menyu o'qilishi uchun foni to'qroq —
+   ostidagi narsa baribir ko'rinadi va chetida sinadi */
+html.lg-on body.dark .navbar.lg { --lg-tint: rgba(9, 9, 11, 0.74); }
+html.lg-on body:not(.dark) .navbar.lg { --lg-tint: rgba(255, 255, 255, 0.76); }
+
+html.lg-on .lg:not(.btn-primary):not(.form-input) {
+    background: var(--lg-tint) !important;
+}
+
+/* Chromium: sinish backdrop-filter ichida */
 html.lg-refract .lg.lg-ready {
     -webkit-backdrop-filter: var(--lg-filter) saturate(160%) brightness(1.05) !important;
     backdrop-filter: var(--lg-filter) saturate(160%) brightness(1.05) !important;
 }
 
-/* Shisha juda tiniq: o'z rangi deyarli yo'q, orqasi to'liq ko'rinadi */
-html.lg-refract body.dark .lg.lg-ready:not(.navbar):not(.btn-primary):not(.form-input) {
-    background: rgba(255, 255, 255, 0.025) !important;
+/* Firefox: shisha ichidagi "linza" — orqa fon nusxasi, sindirilgan */
+html.lg-moz .lg.lg-has-lens {
+    isolation: isolate;
 }
 
-html.lg-refract body:not(.dark) .lg.lg-ready:not(.navbar):not(.btn-primary):not(.form-input) {
-    background: rgba(255, 255, 255, 0.18) !important;
+html.lg-moz .lg > .lg-lens {
+    position: absolute !important;
+    inset: 0;
+    z-index: -1 !important;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+        var(--lg-src) var(--lg-bx, 0) var(--lg-by, 0) / auto no-repeat,
+        linear-gradient(var(--lg-sec, transparent), var(--lg-sec, transparent)),
+        var(--bg-color);
+    visibility: hidden;
 }
 
-/* Navbar: blur yo'q, menyu o'qilishi uchun foni to'qroq —
-   ostidagi narsa baribir ko'rinadi va chetida sinadi */
-html.lg-refract body.dark .navbar.lg-ready {
-    background: rgba(9, 9, 11, 0.74) !important;
+/* Filtr tayyor bo'lgach ko'rinadi (aks holda sinmagan nusxa bir zum chiqadi) */
+html.lg-moz .lg.lg-ready > .lg-lens {
+    visibility: visible;
+    filter: var(--lg-filter) saturate(160%) brightness(1.05);
 }
 
-html.lg-refract body:not(.dark) .navbar.lg-ready {
-    background: rgba(255, 255, 255, 0.76) !important;
-}
-
-/* Kichik boshqaruvlar (til, mavzu, ijtimoiy belgilar) ko'rinib tursin */
-html.lg-refract body.dark :is(.theme-toggle, .lang-switcher, .social-icon).lg-ready {
-    background: rgba(255, 255, 255, 0.07) !important;
-}
-
-html.lg-refract body:not(.dark) :is(.theme-toggle, .lang-switcher, .social-icon).lg-ready {
-    background: rgba(255, 255, 255, 0.45) !important;
+/* Shisha rangi nusxa ustida */
+html.lg-moz .lg > .lg-lens::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--lg-tint);
 }
 
 /* --- 3. Shisha ostidagi fon: sinish ko'rinishi uchun bo'limlarda
@@ -1913,7 +1919,8 @@ html.lg-refract body:not(.dark) :is(.theme-toggle, .lang-switcher, .social-icon)
 #skills::before,
 #certificates::before,
 #projects::before,
-#contact::before {
+#contact::before,
+.lg-bg {
     content: "";
     position: absolute;
     inset: 0;
@@ -1933,13 +1940,22 @@ html.lg-refract body:not(.dark) :is(.theme-toggle, .lang-switcher, .social-icon)
 body:not(.dark) #skills::before,
 body:not(.dark) #certificates::before,
 body:not(.dark) #projects::before,
-body:not(.dark) #contact::before {
+body:not(.dark) #contact::before,
+body:not(.dark) .lg-bg {
     background:
         radial-gradient(420px circle at 14% 22%, rgba(249, 115, 22, 0.22), transparent 70%),
         radial-gradient(380px circle at 86% 78%, rgba(249, 115, 22, 0.16), transparent 70%),
         linear-gradient(rgba(0, 0, 0, 0.07) 1px, transparent 1px) 0 0 / 48px 48px,
         linear-gradient(90deg, rgba(0, 0, 0, 0.07) 1px, transparent 1px) 0 0 / 48px 48px,
         radial-gradient(rgba(0, 0, 0, 0.16) 1.2px, transparent 1.8px) 24px 24px / 48px 48px;
+}
+
+/* Firefox'da fon haqiqiy element (.lg-bg) — nusxa olish uchun id kerak */
+html.lg-moz #skills::before,
+html.lg-moz #certificates::before,
+html.lg-moz #projects::before,
+html.lg-moz #contact::before {
+    content: none;
 }
 
 @media (prefers-reduced-transparency: reduce) {

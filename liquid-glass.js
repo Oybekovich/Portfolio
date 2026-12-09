@@ -19,8 +19,10 @@
       yumshoq yorug'lik (hamma brauzerda).
 
    SVG filtrni backdrop-filter ichida faqat Chromium (Chrome, Edge, Opera,
-   Android Chrome) chizadi. Safari va Firefox'da sinish bo'lmaydi — ular
-   eski blur (zaxira ko'rinish) oladi, sahifa buzilmaydi.
+   Android Chrome) chizadi. Firefox'da boshqa yo'l: shisha ichiga orqa
+   fonning jonli nusxasi (-moz-element) qo'yiladi va o'sha filter: url()
+   bilan sindiriladi. Safari va iPhone'da sinish yo'q — shisha blursiz,
+   faqat tiniq rang qoladi. Blur hech qayerda ishlatilmaydi.
    ==================================================== */
 (() => {
     'use strict';
@@ -52,8 +54,13 @@
     const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
         (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     const canRefract = isChromium && !isIOS && CSS.supports('backdrop-filter', 'url(#a)');
+    // Firefox backdrop-filter ichida url() ni chizmaydi, lekin oddiy filter: url()
+    // va -moz-element() (elementning jonli nusxasi) ishlaydi. Shuning uchun
+    // Firefox'da shisha ortiga orqa fonning nusxasi qo'yilib, o'sha sindiriladi.
+    const canMoz = !canRefract && !isIOS &&
+        CSS.supports('background-image', '-moz-element(#a)');
 
-    root.classList.add('lg-on', canRefract ? 'lg-refract' : 'lg-fallback');
+    root.classList.add('lg-on', canRefract ? 'lg-refract' : canMoz ? 'lg-moz' : 'lg-fallback');
 
     /* ---------- 1. Yaltiroq qirra qatlami (hamma brauzerda) ---------- */
     // input/textarea ichiga element qo'shib bo'lmaydi — ularga faqat CSS soyasi
@@ -94,9 +101,114 @@
         });
     }
 
-    if (!canRefract) return;
+    if (!canRefract && !canMoz) return;
 
-    /* ---------- 3. Siljish xaritasi va SVG filtrlar (faqat Chromium) ---------- */
+    /* ---------- 3. Firefox: shisha ortidagi "linza" qatlami ---------- */
+    // Har shisha element ichiga orqa fon nusxasi (-moz-element) qo'yiladi va
+    // unga sinish filtri beriladi. Nusxa manbalari:
+    //   - navbar: butun sahifa (#main-content), aylantirishga qarab suriladi;
+    //   - bo'limdagi kartalar: bo'lim foni (to'r va nur) — .lg-bg elementi.
+    const SECTIONS = ['skills', 'certificates', 'projects', 'contact'];
+    const lenses = new Map(); // element -> { lens, kind, section }
+    const nav = document.querySelector('.navbar');
+    const page = document.getElementById('main-content');
+
+    if (canMoz) {
+        SECTIONS.forEach((id) => {
+            const section = document.getElementById(id);
+            if (!section) return;
+            const bg = document.createElement('div');
+            bg.className = 'lg-bg';
+            bg.id = `lg-bg-${id}`;
+            bg.setAttribute('aria-hidden', 'true');
+            section.prepend(bg);
+        });
+
+        nodes.forEach((node) => {
+            if (VOID.test(node.tagName) || node.classList.contains('btn-primary')) return;
+            // Boshqa shisha ichidagi element (karta ichidagi tugma) nusxa olmaydi:
+            // uning orqasida karta turadi, bo'lim foni emas
+            if (node.parentElement && node.parentElement.closest('.lg')) return;
+            let kind = '';
+            let section = null;
+            let source = '';
+            if (node === nav && page) {
+                kind = 'page';
+                source = page.id;
+            } else {
+                section = node.closest(SECTIONS.map((id) => `#${id}`).join(','));
+                if (!section || !document.getElementById(`lg-bg-${section.id}`)) return;
+                kind = 'section';
+                source = `lg-bg-${section.id}`;
+            }
+            const lens = document.createElement('span');
+            lens.className = 'lg-lens';
+            lens.setAttribute('aria-hidden', 'true');
+            lens.style.setProperty('--lg-src', `-moz-element(#${source})`);
+            lens.style.setProperty('--lg-sec',
+                section && section.classList.contains('bg-alt') ? 'var(--bg-alt)' : 'transparent');
+            node.prepend(lens);
+            node.classList.add('lg-has-lens');
+            lenses.set(node, { lens, kind, section });
+        });
+    }
+
+    // Karta bo'lim ichida qayerda turibdi — transformlarsiz (offset* bilan)
+    function placeInSection(node, info) {
+        let x = node.clientLeft;
+        let y = node.clientTop;
+        let el = node;
+        while (el && el !== info.section) {
+            x += el.offsetLeft;
+            y += el.offsetTop;
+            const parent = el.offsetParent;
+            if (parent && parent !== info.section) {
+                x += parent.clientLeft;
+                y += parent.clientTop;
+            }
+            el = parent;
+        }
+        info.lens.style.setProperty('--lg-bx', `${-x}px`);
+        info.lens.style.setProperty('--lg-by', `${-y}px`);
+    }
+
+    // Navbar qotib turadi, sahifa uning ostidan o'tadi — nusxa har kadrda suriladi
+    function placeNav() {
+        const info = lenses.get(nav);
+        if (!info) return;
+        const n = nav.getBoundingClientRect();
+        const m = page.getBoundingClientRect();
+        info.lens.style.setProperty('--lg-bx', `${(m.left - n.left - nav.clientLeft).toFixed(1)}px`);
+        info.lens.style.setProperty('--lg-by', `${(m.top - n.top - nav.clientTop).toFixed(1)}px`);
+    }
+
+    if (lenses.has(nav)) {
+        // Navbar yashirinish/chiqish animatsiyasi aylantirish to'xtagandan keyin
+        // ham davom etadi — qisqa vaqt kadrma-kadr kuzatiladi
+        let until = 0;
+        let running = false;
+        const loop = () => {
+            placeNav();
+            if (performance.now() < until) {
+                requestAnimationFrame(loop);
+            } else {
+                running = false;
+            }
+        };
+        const kick = () => {
+            until = performance.now() + 700;
+            if (!running) {
+                running = true;
+                requestAnimationFrame(loop);
+            }
+        };
+        window.addEventListener('scroll', kick, { passive: true });
+        window.addEventListener('resize', kick, { passive: true });
+        nav.addEventListener('transitionend', placeNav);
+        placeNav();
+    }
+
+    /* ---------- 4. Siljish xaritasi va SVG filtrlar (Chromium va Firefox) ---------- */
     const SVG_NS = 'http://www.w3.org/2000/svg';
     const host = document.createElementNS(SVG_NS, 'svg');
     host.setAttribute('aria-hidden', 'true');
@@ -263,6 +375,9 @@
         const id = makeFilter(w, h, radius);
         node.style.setProperty('--lg-filter', `url(#${id})`);
         node.classList.add('lg-ready');
+        const info = lenses.get(node);
+        if (info && info.kind === 'section') placeInSection(node, info);
+        if (info && info.kind === 'page') placeNav();
     }
 
     function cleanup() {
@@ -289,13 +404,26 @@
         timer = setTimeout(() => {
             const list = pending;
             pending = new Set();
-            list.forEach(apply);
+            list.forEach((t) => {
+                if (nodes.includes(t)) apply(t);
+            });
+            lenses.forEach((info, node) => {
+                if (info.kind === 'section' && node.classList.contains('lg-ready')) placeInSection(node, info);
+            });
+            if (lenses.has(nav)) placeNav();
             cleanup();
         }, 150);
     });
 
     // Birinchi chizish sahifa ko'rsatilgandan keyin — yuklanish tezligi buzilmasin
-    const start = () => nodes.forEach((n) => ro.observe(n));
+    const start = () => {
+        nodes.forEach((n) => ro.observe(n));
+        // Bo'lim o'lchami o'zgarsa (kartalar qayta joylashsa) nusxa o'rni yangilanadi
+        lenses.forEach((info, node) => {
+            if (info.section) ro.observe(info.section);
+            if (info.kind === 'page') ro.observe(page);
+        });
+    };
     if ('requestIdleCallback' in window) {
         requestIdleCallback(start, { timeout: 1200 });
     } else {
