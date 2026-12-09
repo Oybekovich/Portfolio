@@ -1845,6 +1845,14 @@ html.lg-on .form-input.lg:focus {
     box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.2), inset 0 2px 6px rgba(0, 0, 0, 0.12) !important;
 }
 
+/* About'dagi 3D karta: asl ko'rinishda u bitta tekis plastinka bo'lib
+   og'adi (avval buni backdrop-filter qilardi). Blur olib tashlangach
+   o'sha ko'rinish shu qator bilan saqlanadi — STATUS kartasi quti
+   ichida qoladi, tashqariga chiqib ketmaydi. */
+.hero-image-box {
+    transform-style: flat;
+}
+
 /* --- 2. Blur yo'q — hech bir brauzerda --- */
 html.lg-on .lg {
     -webkit-backdrop-filter: none !important;
@@ -1863,6 +1871,11 @@ html.lg-on body:not(.dark) :is(.theme-toggle, .lang-switcher, .social-icon).lg {
    ostidagi narsa baribir ko'rinadi va chetida sinadi */
 html.lg-on body.dark .navbar.lg { --lg-tint: rgba(9, 9, 11, 0.74); }
 html.lg-on body:not(.dark) .navbar.lg { --lg-tint: rgba(255, 255, 255, 0.76); }
+
+/* Firefox va Safari'da navbar sinmaydi — ostidagi matn menyu bilan
+   aralashmasligi uchun fon zichroq */
+html:is(.lg-moz, .lg-fallback) body.dark .navbar.lg { --lg-tint: rgba(9, 9, 11, 0.9); }
+html:is(.lg-moz, .lg-fallback) body:not(.dark) .navbar.lg { --lg-tint: rgba(255, 255, 255, 0.9); }
 
 html.lg-on .lg:not(.btn-primary):not(.form-input) {
     background: var(--lg-tint) !important;
@@ -1926,15 +1939,12 @@ html.lg-moz .lg > .lg-lens::after {
     inset: 0;
     z-index: -1;
     pointer-events: none;
+    /* Yengil: niqob (mask) va nuqtalar yo'q — ular katta maydonda sekin */
     background:
-        radial-gradient(420px circle at 14% 22%, rgba(249, 115, 22, 0.22), transparent 70%),
-        radial-gradient(380px circle at 86% 78%, rgba(249, 115, 22, 0.16), transparent 70%),
-        radial-gradient(300px circle at 60% 35%, rgba(255, 255, 255, 0.05), transparent 70%),
-        linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px) 0 0 / 48px 48px,
-        linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px) 0 0 / 48px 48px,
-        radial-gradient(rgba(255, 255, 255, 0.16) 1.2px, transparent 1.8px) 24px 24px / 48px 48px;
-    -webkit-mask: radial-gradient(ellipse 90% 80% at 50% 50%, #000 45%, transparent 100%);
-    mask: radial-gradient(ellipse 90% 80% at 50% 50%, #000 45%, transparent 100%);
+        radial-gradient(420px circle at 14% 22%, rgba(249, 115, 22, 0.18), transparent 70%),
+        radial-gradient(380px circle at 86% 78%, rgba(249, 115, 22, 0.13), transparent 70%),
+        linear-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px) 0 0 / 48px 48px,
+        linear-gradient(90deg, rgba(255, 255, 255, 0.055) 1px, transparent 1px) 0 0 / 48px 48px;
 }
 
 body:not(.dark) #skills::before,
@@ -1943,11 +1953,10 @@ body:not(.dark) #projects::before,
 body:not(.dark) #contact::before,
 body:not(.dark) .lg-bg {
     background:
-        radial-gradient(420px circle at 14% 22%, rgba(249, 115, 22, 0.22), transparent 70%),
-        radial-gradient(380px circle at 86% 78%, rgba(249, 115, 22, 0.16), transparent 70%),
-        linear-gradient(rgba(0, 0, 0, 0.07) 1px, transparent 1px) 0 0 / 48px 48px,
-        linear-gradient(90deg, rgba(0, 0, 0, 0.07) 1px, transparent 1px) 0 0 / 48px 48px,
-        radial-gradient(rgba(0, 0, 0, 0.16) 1.2px, transparent 1.8px) 24px 24px / 48px 48px;
+        radial-gradient(420px circle at 14% 22%, rgba(249, 115, 22, 0.18), transparent 70%),
+        radial-gradient(380px circle at 86% 78%, rgba(249, 115, 22, 0.13), transparent 70%),
+        linear-gradient(rgba(0, 0, 0, 0.06) 1px, transparent 1px) 0 0 / 48px 48px,
+        linear-gradient(90deg, rgba(0, 0, 0, 0.06) 1px, transparent 1px) 0 0 / 48px 48px;
 }
 
 /* Firefox'da fon haqiqiy element (.lg-bg) — nusxa olish uchun id kerak */

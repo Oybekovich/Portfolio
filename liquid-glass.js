@@ -7,16 +7,16 @@
    qirrasida esa yorug'lik yaltiraydi (specular rim).
 
    Usul:
-   1. Har element uchun uning o'lchami va burchak radiusiga mos
-      "siljish xaritasi" (displacement map) canvas'da chiziladi: butun
-      yuza linza kabi biroz kattalashtiradi, chetga yaqin joyda esa
-      tasvir kuchli egiladi (qabariq shisha qirrasi kabi).
-   2. Xarita SVG filtrga beriladi (feImage + feDisplacementMap). Qizil,
-      yashil va ko'k kanallar biroz har xil kuch bilan siljiydi — chetda
-      haqiqiy shishadagidek kamalak hoshiya (chromatic aberration).
+   1. Har shisha uchun uning o'lchami va burchak radiusiga mos
+      "siljish xaritasi" (displacement map) canvas'da chiziladi: o'rtasi
+      tekis, faqat ingichka qirrada orqadagi tasvir silliq egiladi
+      (qabariq shisha cheti kabi).
+   2. Xarita SVG filtrga beriladi (feImage + bitta feDisplacementMap).
    3. Filtr CSS orqali ulanadi: backdrop-filter: url(#filtr) ... — blursiz.
    4. Har elementga .lg-rim qatlami qo'shiladi: sichqonchaga ergashuvchi
       yumshoq yorug'lik (hamma brauzerda).
+   Tezlik uchun faqat navbar va kartalar sinadi; tugmalar, til tanlash
+   kabi kichik elementlar faqat tiniq rang oladi.
 
    SVG filtrni backdrop-filter ichida faqat Chromium (Chrome, Edge, Opera,
    Android Chrome) chizadi. Firefox'da boshqa yo'l: shisha ichiga orqa
@@ -27,16 +27,21 @@
 (() => {
     'use strict';
 
-    const SELECTOR = [
+    // Sinadigan (haqiqiy shisha) elementlar. Ro'yxat ataylab qisqa:
+    // har sinish filtri har kadrda qayta chiziladi — ko'p bo'lsa sayt qotadi.
+    // About'dagi 3D karta (.hero-image-box) bu yerda YO'Q: unga shisha
+    // qo'yilsa 3D "chiqib turish" effekti tekislanib qoladi.
+    const REFRACT = [
         '.navbar',
-        '.hero-image-box',
-        '.hero-status-card',
         '.skill-card',
         '.stack-group',
         '.cert-card',
         '.project-card',
         '.contact-method-card',
         '.contact-form',
+    ].join(',');
+    // Kichik boshqaruvlar: sinish yo'q, faqat tiniq rang (oq chiziqsiz)
+    const LITE = [
         '.btn',
         '.theme-toggle',
         '.lang-switcher',
@@ -44,7 +49,8 @@
         '.form-input',
     ].join(',');
 
-    const nodes = Array.from(document.querySelectorAll(SELECTOR));
+    const glass = Array.from(document.querySelectorAll(REFRACT));
+    const nodes = Array.from(document.querySelectorAll(`${REFRACT},${LITE}`));
     if (!nodes.length) return;
 
     const root = document.documentElement;
@@ -106,12 +112,10 @@
     /* ---------- 3. Firefox: shisha ortidagi "linza" qatlami ---------- */
     // Har shisha element ichiga orqa fon nusxasi (-moz-element) qo'yiladi va
     // unga sinish filtri beriladi. Nusxa manbalari:
-    //   - navbar: butun sahifa (#main-content), aylantirishga qarab suriladi;
-    //   - bo'limdagi kartalar: bo'lim foni (to'r va nur) — .lg-bg elementi.
+    // bo'lim foni (to'r va nur) — .lg-bg elementi. Navbar Firefox'da sinmaydi.
     const SECTIONS = ['skills', 'certificates', 'projects', 'contact'];
     const lenses = new Map(); // element -> { lens, kind, section }
     const nav = document.querySelector('.navbar');
-    const page = document.getElementById('main-content');
 
     if (canMoz) {
         SECTIONS.forEach((id) => {
@@ -125,22 +129,13 @@
         });
 
         nodes.forEach((node) => {
-            if (VOID.test(node.tagName) || node.classList.contains('btn-primary')) return;
-            // Boshqa shisha ichidagi element (karta ichidagi tugma) nusxa olmaydi:
-            // uning orqasida karta turadi, bo'lim foni emas
-            if (node.parentElement && node.parentElement.closest('.lg')) return;
-            let kind = '';
-            let section = null;
-            let source = '';
-            if (node === nav && page) {
-                kind = 'page';
-                source = page.id;
-            } else {
-                section = node.closest(SECTIONS.map((id) => `#${id}`).join(','));
-                if (!section || !document.getElementById(`lg-bg-${section.id}`)) return;
-                kind = 'section';
-                source = `lg-bg-${section.id}`;
-            }
+            // Navbar ortiga butun sahifa nusxasini qo'yish Firefox'da juda
+            // og'ir (har kadrda sahifa qayta chiziladi) — navbar faqat rangli
+            if (!glass.includes(node) || node === nav) return;
+            const section = node.closest(SECTIONS.map((id) => `#${id}`).join(','));
+            if (!section || !document.getElementById(`lg-bg-${section.id}`)) return;
+            const kind = 'section';
+            const source = `lg-bg-${section.id}`;
             const lens = document.createElement('span');
             lens.className = 'lg-lens';
             lens.setAttribute('aria-hidden', 'true');
@@ -170,42 +165,6 @@
         }
         info.lens.style.setProperty('--lg-bx', `${-x}px`);
         info.lens.style.setProperty('--lg-by', `${-y}px`);
-    }
-
-    // Navbar qotib turadi, sahifa uning ostidan o'tadi — nusxa har kadrda suriladi
-    function placeNav() {
-        const info = lenses.get(nav);
-        if (!info) return;
-        const n = nav.getBoundingClientRect();
-        const m = page.getBoundingClientRect();
-        info.lens.style.setProperty('--lg-bx', `${(m.left - n.left - nav.clientLeft).toFixed(1)}px`);
-        info.lens.style.setProperty('--lg-by', `${(m.top - n.top - nav.clientTop).toFixed(1)}px`);
-    }
-
-    if (lenses.has(nav)) {
-        // Navbar yashirinish/chiqish animatsiyasi aylantirish to'xtagandan keyin
-        // ham davom etadi — qisqa vaqt kadrma-kadr kuzatiladi
-        let until = 0;
-        let running = false;
-        const loop = () => {
-            placeNav();
-            if (performance.now() < until) {
-                requestAnimationFrame(loop);
-            } else {
-                running = false;
-            }
-        };
-        const kick = () => {
-            until = performance.now() + 700;
-            if (!running) {
-                running = true;
-                requestAnimationFrame(loop);
-            }
-        };
-        window.addEventListener('scroll', kick, { passive: true });
-        window.addEventListener('resize', kick, { passive: true });
-        nav.addEventListener('transitionend', placeNav);
-        placeNav();
     }
 
     /* ---------- 4. Siljish xaritasi va SVG filtrlar (Chromium va Firefox) ---------- */
@@ -253,12 +212,10 @@
     // Xarita yarim o'lchamda chiziladi (4 marta tezroq), feImage uni
     // elementga cho'zadi — qirra baribir silliq chiqadi.
     // R kanal — X bo'yicha siljish, G — Y bo'yicha; 128 = siljish yo'q.
-    // Ikki qatlam qo'shiladi:
-    //   - linza: butun yuza bo'ylab tasvir markaz tomondan olinadi
-    //     (orqadagi narsa biroz kattalashib ko'rinadi);
-    //   - qirra: chetga yaqinlashgan sari tasvir kuchli egiladi.
+    // Siljish faqat ingichka qirrada (bezel): o'rtasi tekis, orqadagi narsa
+    // shisha chetiga yetganda darhol va silliq egiladi.
     // maxD — xaritadagi eng katta siljish (px), filtr scale shundan.
-    function buildMap(w, h, radius, bezel, edge, lensX, lensY, maxD) {
+    function buildMap(w, h, radius, bezel, edge, maxD) {
         const k = 0.5;
         const mw = Math.max(2, Math.round(w * k));
         const mh = Math.max(2, Math.round(h * k));
@@ -282,15 +239,16 @@
                 const i = (y * mw + x) * 4;
                 const px = x + 0.5 - hw;
                 const py = y + 0.5 - hh;
-                // Linza: markazdan uzoqlashgan sari ichkaridan olinadi (px — elementda)
-                let dx = -(px / k) * lensX;
-                let dy = -(py / k) * lensY;
+                let dx = 0;
+                let dy = 0;
                 const f = roundedRectField(px, py, hw, hh, r);
                 const depth = -f.dist; // chetdan ichkariga masofa
                 if (depth < b) {
-                    // Qabariq qirra: chetga yaqin joyda sinish keskin kuchayadi
+                    // Qabariq qirra: siljish ichkaridan chetga silliq o'sadi
+                    // (smoothstep). edge < bezel/1.5 bo'lgani uchun tasvir
+                    // hech qachon ko'zgudek teskari aylanmaydi — faqat siqiladi.
                     const t = 1 - Math.max(depth, 0) / b;
-                    const mag = Math.pow(t, 1.7);
+                    const mag = t * t * (3 - 2 * t);
                     dx -= f.nx * mag * edge;
                     dy -= f.ny * mag * edge;
                 }
@@ -315,13 +273,10 @@
         if (filters.has(key)) return filters.get(key);
 
         const id = `lg-f${++filterCount}`;
-        // Qirra keng va kuchli: kichik tugmada ham, katta kartada ham sinish yaqqol ko'rinsin
-        const bezel = Math.max(10, Math.min(90, Math.min(w, h) * 0.42));
-        const edge = bezel * 1.15; // qirradagi eng katta siljish, px
-        // Linza: chetda ko'pi bilan ~28px siljish (keng navbarda ham me'yorida)
-        const lensX = Math.min(0.08, 28 / (w / 2));
-        const lensY = Math.min(0.08, 28 / (h / 2));
-        const maxD = edge + Math.max(lensX * w, lensY * h) / 2 + 1;
+        // Ingichka qirra: navbarda ~13px, kartada ~20px
+        const bezel = Math.max(8, Math.min(20, Math.min(w, h) * 0.2));
+        const edge = bezel * 0.62; // qirradagi eng katta siljish, px
+        const maxD = edge + 1;
         const scale = maxD * 2 * (255 / 254);
 
         const filter = el('filter', {
@@ -332,29 +287,17 @@
             'color-interpolation-filters': 'sRGB',
         });
         filter.appendChild(el('feImage', {
-            href: buildMap(w, h, radius, bezel, edge, lensX, lensY, maxD),
+            href: buildMap(w, h, radius, bezel, edge, maxD),
             x: '0', y: '0', width: String(w), height: String(h),
             preserveAspectRatio: 'none',
             result: 'map',
         }));
 
-        // Kamalak hoshiya: har rang kanali biroz boshqacha sinadi
-        const channels = [
-            ['R', scale * 1.07, '1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0'],
-            ['G', scale, '0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0'],
-            ['B', scale * 0.93, '0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0'],
-        ];
-        channels.forEach(([c, s, matrix]) => {
-            filter.appendChild(el('feDisplacementMap', {
-                in: 'SourceGraphic', in2: 'map', scale: s.toFixed(2),
-                xChannelSelector: 'R', yChannelSelector: 'G', result: `d${c}`,
-            }));
-            filter.appendChild(el('feColorMatrix', {
-                in: `d${c}`, type: 'matrix', values: matrix, result: `c${c}`,
-            }));
-        });
-        filter.appendChild(el('feBlend', { in: 'cR', in2: 'cG', mode: 'screen', result: 'rg' }));
-        filter.appendChild(el('feBlend', { in: 'rg', in2: 'cB', mode: 'screen' }));
+        // Bitta siljish (rang kanallari alohida sindirilmaydi — tezroq va toza)
+        filter.appendChild(el('feDisplacementMap', {
+            in: 'SourceGraphic', in2: 'map', scale: scale.toFixed(2),
+            xChannelSelector: 'R', yChannelSelector: 'G',
+        }));
 
         defs.appendChild(filter);
         filters.set(key, id);
@@ -377,7 +320,6 @@
         node.classList.add('lg-ready');
         const info = lenses.get(node);
         if (info && info.kind === 'section') placeInSection(node, info);
-        if (info && info.kind === 'page') placeNav();
     }
 
     function cleanup() {
@@ -405,23 +347,21 @@
             const list = pending;
             pending = new Set();
             list.forEach((t) => {
-                if (nodes.includes(t)) apply(t);
+                if (glass.includes(t)) apply(t);
             });
             lenses.forEach((info, node) => {
                 if (info.kind === 'section' && node.classList.contains('lg-ready')) placeInSection(node, info);
             });
-            if (lenses.has(nav)) placeNav();
             cleanup();
         }, 150);
     });
 
     // Birinchi chizish sahifa ko'rsatilgandan keyin — yuklanish tezligi buzilmasin
     const start = () => {
-        nodes.forEach((n) => ro.observe(n));
+        glass.forEach((n) => ro.observe(n));
         // Bo'lim o'lchami o'zgarsa (kartalar qayta joylashsa) nusxa o'rni yangilanadi
         lenses.forEach((info, node) => {
             if (info.section) ro.observe(info.section);
-            if (info.kind === 'page') ro.observe(page);
         });
     };
     if ('requestIdleCallback' in window) {

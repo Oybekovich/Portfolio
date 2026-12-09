@@ -9,7 +9,7 @@ Olimboyev A'lobek Oybekovichning shaxsiy portfolio sayti: loyihalar, sertifikatl
 | `index.html` | Asosiy sahifa (matnlar `data-en` / `data-uz` / `data-ru` atributlarida) |
 | `style.css` | Hamma uslublar |
 | `script.js` | Til, mavzu, menyu, animatsiyalar va aloqa formasi |
-| `liquid-glass.js` | Haqiqiy "suyuq shisha" (blursiz): navbar, kartalar, tugmalar va formada linza va chetdagi kuchli sinish (canvas siljish xaritasi + SVG `feDisplacementMap`, kamalak hoshiya). Chromium'da `backdrop-filter` orqali, Firefox'da orqa fon nusxasi (`-moz-element`) + `filter` orqali. Safari/iPhone'da sinish imkonsiz — faqat tiniq rang |
+| `liquid-glass.js` | Haqiqiy "suyuq shisha" (blursiz): navbar va kartalarda ingichka qirrada silliq sinish (canvas siljish xaritasi + SVG `feDisplacementMap`). Chromium'da `backdrop-filter` orqali, Firefox'da kartalar orqa fon nusxasi (`-moz-element`) + `filter` orqali. Tugmalar, Safari/iPhone va Firefox navbari — faqat tiniq rang |
 | `api/contact.js` | Vercel serverless funksiyasi: aloqa formasidan kelgan xabarni Telegram botga yuboradi |
 | `cv.html`, `cv.pdf` | Rezyume |
 | `certs/` | Sertifikat rasmlari (WebP) |
