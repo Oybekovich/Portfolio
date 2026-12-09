@@ -1793,161 +1793,175 @@ body:not(.dark) .stack-chip {
 }
 
 /* ====================================================
-   "Takomillashtirilmoqda" — bo'lim vaqtincha xiralashtirilgan.
-   Olib tashlash: index.html dagi .refining o'ramini va shu blokni o'chiring.
+   LIQUID GLASS — haqiqiy suyuq shisha (liquid-glass.js bilan)
+   - .lg-refract (Chromium): backdrop-filter ichida SVG sinish filtri,
+     blur kamaytirilgan — orqadagi tasvir ko'rinadi va chetda sinadi.
+   - .lg-fallback (Safari, Firefox): blur qoladi, sinish yo'q.
+   - .lg-rim (hamma joyda): qirradagi yaltiroq va sichqoncha nuri.
    ==================================================== */
-.refining {
-    position: relative;
+
+/* Har element uchun blur kuchi: shisha tiniq bo'lsin, lekin matn o'qilsin */
+.navbar { --lg-blur: 10px; }
+.btn, .theme-toggle, .lang-switcher, .social-icon { --lg-blur: 3px; }
+.hero-status-card { --lg-blur: 6px; }
+.skill-card, .stack-group, .cert-card, .project-card,
+.contact-method-card, .contact-form, .hero-image-box { --lg-blur: 2px; }
+.form-input { --lg-blur: 2px; }
+
+html.lg-refract .lg.lg-ready {
+    -webkit-backdrop-filter: blur(var(--lg-blur, 3px)) var(--lg-filter) saturate(170%) brightness(1.06) !important;
+    backdrop-filter: blur(var(--lg-blur, 3px)) var(--lg-filter) saturate(170%) brightness(1.06) !important;
 }
 
-.refining-content {
-    filter: blur(7px) saturate(0.85);
-    opacity: 0.55;
-    pointer-events: none;
-    user-select: none;
+/* stack-group oldin shishasiz edi — endi u ham shisha */
+html.lg-fallback .stack-group {
+    -webkit-backdrop-filter: blur(16px) saturate(170%);
+    backdrop-filter: blur(16px) saturate(170%);
 }
 
-.refining-overlay {
-    position: absolute;
+/* Yaltiroq qirra qatlami */
+html.lg-on .lg > .lg-rim {
+    position: absolute !important;
     inset: 0;
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    padding-top: clamp(2rem, 12vh, 8rem);
-    z-index: 5;
-}
-
-/* Uzun bo'limda (telefonda) yozuv ekranda qolsin */
-.refining-badge {
-    position: sticky;
-    top: 40vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.75rem;
-    max-width: calc(100% - 2rem);
-    padding: 1.75rem 2.25rem;
-    border-radius: 1.25rem;
-    text-align: center;
-    border: 1px solid rgba(249, 115, 22, 0.3);
-    background: rgba(255, 255, 255, 0.75);
-    -webkit-backdrop-filter: blur(16px) saturate(160%);
-    backdrop-filter: blur(16px) saturate(160%);
+    z-index: 3 !important;
+    border-radius: inherit;
+    pointer-events: none;
     box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.5),
-        0 20px 50px rgba(0, 0, 0, 0.12),
-        0 0 0 6px rgba(249, 115, 22, 0.06);
-    animation: refining-float 4s ease-in-out infinite;
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.45),
+        inset 1px 0 0 0 rgba(255, 255, 255, 0.18),
+        inset 0 -1px 0 0 rgba(255, 255, 255, 0.10),
+        inset 0 0 22px rgba(255, 255, 255, 0.05);
 }
 
-body.dark .refining-badge {
-    background: rgba(20, 20, 22, 0.7);
-    box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.1),
-        0 20px 50px rgba(0, 0, 0, 0.5),
-        0 0 40px rgba(249, 115, 22, 0.12);
-}
-
-/* Aylanib turuvchi halqa ichida kalit belgisi */
-.refining-spinner {
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: 3.5rem;
-    height: 3.5rem;
-    border-radius: 50%;
-    color: var(--accent);
-    background: rgba(249, 115, 22, 0.1);
-}
-
-.refining-spinner::before {
+/* Qirra bo'ylab yaltiroq: ikki qarama-qarshi burchakda (Apple uslubi),
+   sichqoncha karta ustida bo'lsa uning tomoniga buriladi */
+html.lg-on .lg > .lg-rim::before {
     content: "";
     position: absolute;
-    inset: -3px;
-    border-radius: 50%;
-    background: conic-gradient(from 0deg, transparent 0 55%, var(--accent) 100%);
-    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
-    mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
-    animation: refining-spin 1.4s linear infinite;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: conic-gradient(
+        from var(--lg-angle, -45deg),
+        rgba(255, 255, 255, 0.95),
+        rgba(255, 255, 255, 0.10) 18%,
+        rgba(255, 255, 255, 0) 32%,
+        rgba(255, 255, 255, 0.45) 50%,
+        rgba(255, 255, 255, 0) 68%,
+        rgba(255, 255, 255, 0.10) 82%,
+        rgba(255, 255, 255, 0.95)
+    );
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    opacity: 0.55;
+    transition: opacity 0.3s ease;
 }
 
-.refining-spinner svg {
-    animation: refining-tilt 2.8s ease-in-out infinite;
+/* Sichqonchaga ergashuvchi yumshoq nur */
+html.lg-on .lg > .lg-rim::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+        260px circle at var(--mx, 50%) var(--my, 0%),
+        rgba(255, 255, 255, 0.10),
+        transparent 65%
+    );
+    opacity: 0;
+    transition: opacity 0.3s ease;
 }
 
-/* Matn ustidan o'tadigan yorug'lik */
-.refining-title {
-    margin: 0;
-    font-size: 1.375rem;
-    font-weight: 700;
-    letter-spacing: 0.01em;
-    background: linear-gradient(100deg, var(--text-color) 0%, var(--text-color) 40%, var(--accent) 50%, var(--text-color) 60%, var(--text-color) 100%);
-    background-size: 250% 100%;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    animation: refining-shine 3s linear infinite;
+html.lg-on .lg.lg-lit > .lg-rim::before { opacity: 0.9; }
+html.lg-on .lg.lg-lit > .lg-rim::after { opacity: 1; }
+
+/* Yorug' mavzuda oq qirra oq fonda yo'qolmasin — pastki soya qo'shiladi */
+html.lg-on body:not(.dark) .lg > .lg-rim {
+    box-shadow:
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.9),
+        inset 1px 0 0 0 rgba(255, 255, 255, 0.5),
+        inset 0 -1px 0 0 rgba(0, 0, 0, 0.06),
+        inset 0 0 22px rgba(255, 255, 255, 0.35);
 }
 
-.refining-dots span {
-    display: inline-block;
-    color: var(--accent);
-    -webkit-text-fill-color: var(--accent);
-    animation: refining-dot 1.4s ease-in-out infinite;
+html.lg-on body:not(.dark) .lg > .lg-rim::after {
+    background: radial-gradient(
+        260px circle at var(--mx, 50%) var(--my, 0%),
+        rgba(255, 255, 255, 0.45),
+        transparent 65%
+    );
 }
 
-.refining-dots span:nth-child(2) { animation-delay: 0.2s; }
-.refining-dots span:nth-child(3) { animation-delay: 0.4s; }
-
-.refining-sub {
-    margin: 0;
-    font-size: 0.9rem;
-    color: var(--text-muted);
+/* To'q sariq tugmada yaltiroq iliqroq */
+html.lg-on .btn-primary > .lg-rim {
+    box-shadow:
+        inset 0 1px 0 0 rgba(255, 220, 190, 0.7),
+        inset 0 -1px 0 0 rgba(120, 40, 0, 0.25),
+        inset 0 0 14px rgba(255, 200, 150, 0.2);
 }
 
-@keyframes refining-spin { to { transform: rotate(360deg); } }
-
-@keyframes refining-tilt {
-    0%, 100% { transform: rotate(0deg); }
-    50% { transform: rotate(-25deg); }
+/* Kiritish maydonlari: ichiga element qo'shib bo'lmaydi — qirra soya bilan */
+html.lg-on .form-input.lg {
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.10),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.04),
+        inset 0 2px 6px rgba(0, 0, 0, 0.18) !important;
 }
 
-@keyframes refining-shine {
-    from { background-position: 125% 0; }
-    to { background-position: -125% 0; }
+html.lg-on body:not(.dark) .form-input.lg {
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.9),
+        inset 0 2px 6px rgba(0, 0, 0, 0.06) !important;
 }
 
-@keyframes refining-dot {
-    0%, 80%, 100% { opacity: 0.2; transform: translateY(0); }
-    40% { opacity: 1; transform: translateY(-3px); }
+html.lg-on .form-input.lg:focus {
+    box-shadow:
+        0 0 0 3px rgba(249, 115, 22, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        inset 0 2px 6px rgba(0, 0, 0, 0.12) !important;
 }
 
-@keyframes refining-float {
-    0%, 100% { translate: 0 0; }
-    50% { translate: 0 -6px; }
+/* Shisha ostidagi fon: sinish ko'rinishi uchun bo'limlarda yengil
+   nuqtali to'r va to'q sariq nur (harakatsiz) */
+#skills,
+#certificates,
+#projects,
+#contact {
+    position: relative;
+    isolation: isolate;
 }
 
-@media (max-width: 480px) {
-    .refining-badge {
-        padding: 1.4rem 1.5rem;
-    }
-
-    .refining-title {
-        font-size: 1.15rem;
-    }
+#skills::before,
+#certificates::before,
+#projects::before,
+#contact::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+        radial-gradient(520px circle at 12% 18%, rgba(249, 115, 22, 0.10), transparent 70%),
+        radial-gradient(460px circle at 88% 82%, rgba(249, 115, 22, 0.07), transparent 70%),
+        radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1.6px) 0 0 / 24px 24px;
+    -webkit-mask: radial-gradient(ellipse 85% 75% at 50% 50%, #000 40%, transparent 100%);
+    mask: radial-gradient(ellipse 85% 75% at 50% 50%, #000 40%, transparent 100%);
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .refining-badge,
-    .refining-spinner::before,
-    .refining-spinner svg,
-    .refining-title,
-    .refining-dots span {
-        animation: none;
-    }
+body:not(.dark) #skills::before,
+body:not(.dark) #certificates::before,
+body:not(.dark) #projects::before,
+body:not(.dark) #contact::before {
+    background:
+        radial-gradient(520px circle at 12% 18%, rgba(249, 115, 22, 0.12), transparent 70%),
+        radial-gradient(460px circle at 88% 82%, rgba(249, 115, 22, 0.08), transparent 70%),
+        radial-gradient(rgba(0, 0, 0, 0.08) 1px, transparent 1.6px) 0 0 / 24px 24px;
+}
 
-    .refining-title {
-        color: var(--text-color);
-        background: none;
+@media (prefers-reduced-transparency: reduce) {
+    html.lg-refract .lg.lg-ready {
+        -webkit-backdrop-filter: blur(20px) !important;
+        backdrop-filter: blur(20px) !important;
     }
 }
