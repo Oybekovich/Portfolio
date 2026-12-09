@@ -197,6 +197,8 @@ const heroBox = document.querySelector('.hero-tilt-wrapper');
 
 if (heroWrapper && heroBox) {
     heroWrapper.addEventListener('mousemove', (e) => {
+        // Boshqa vizual tanlangan bo'lsa bu karta yashirin (offsetParent = null)
+        if (!heroBox.offsetParent) return;
         const rect = heroWrapper.getBoundingClientRect();
         const x = e.clientX - rect.left;
         const y = e.clientY - rect.top;
