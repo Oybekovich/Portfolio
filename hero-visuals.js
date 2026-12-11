@@ -1,12 +1,12 @@
 // Hero vizuali: texnologiya logotiplari zarrachalardan (About bo'limining o'ng tomoni).
 //
 // Minglab nuqta logotip shaklida joylashadi: logotip kichik rastrga chiziladi va qirrasi biroz
-// bo'rtgan 3D plastinka qilinadi. Nuqtalar to'rga chiziladi — har katakka eng oldidagi nuqta
-// tushadi, uning yorug'ligi katak ko'rinishini belgilaydi. Ikki uslub:
-//   ascii — katak harf bo'ladi (" .:-=+*#%@" — xiradan yorqinga);
-//   pixel — katak kvadrat piksel bo'ladi (yorug'lik rangning to'qligini belgilaydi).
+// bo'rtgan 3D plastinka qilinadi. Logotip 3D model kabi burilib, yuqoriga-pastga suzib turadi. Ikki uslub:
+//   ascii — to'r: har katakka eng oldidagi nuqta tushadi va harf bo'ladi (" .:-=+*#%@");
+//   pixel — siyrak yumaloq nuruvchi nuqtalar (yorug'lik nuqtaning rangini belgilaydi).
 // Logotiplar navbat bilan almashadi: eski logotip sochilib ketadi, bo'laklar havoda sekinlashadi
-// va keyingi logotipga yig'iladi. Kursor nuqtalarni suradi, bosilsa sochiladi.
+// va keyingi logotipga yig'iladi. Kursor "qora tuynuk": atrofidagi nuqtalar halqaga siqiladi;
+// bosilsa nuqtalar sochiladi.
 //
 // Logotiplar — Simple Icons (CC0).
 (() => {
@@ -129,11 +129,14 @@
         const step = Math.sqrt(inside / (n * 0.74));
         for (let y = step / 2; y < h; y += step) {
             for (let x = step / 2; x < w; x += step) {
-                const xi = x | 0, yi = y | 0;
+                // biroz tasodifiy siljitiladi — nuqtalar qator-qator bo'lib qolmasin
+                const fx = Math.min(w - 1, Math.max(0, x + (Math.random() - 0.5) * step));
+                const fy = Math.min(h - 1, Math.max(0, y + (Math.random() - 0.5) * step));
+                const xi = fx | 0, yi = fy | 0;
                 if (!A[yi * w + xi]) continue;
                 const [gx, gy] = grad(xi, yi);
                 const nn = norm3([-gx * BEV, gy * BEV, 1]);
-                P.push((xi - w / 2) * k, -(yi - h / 2) * k, depth, nn[0], nn[1], nn[2], 1);
+                P.push((fx - w / 2) * k, -(fy - h / 2) * k, depth, nn[0], nn[1], nn[2], 1);
             }
         }
         // Qirralar (yon devor) — bir necha qatlam chuqurlikda
@@ -177,7 +180,7 @@
             }),
             n,
             0.95,
-            0.045,
+            0.06,
         );
 
     // Navbatdagi logotiplar va ularning brend ranglari
@@ -221,7 +224,8 @@
         let si = 0, tau = 0, clock = 0, burstAt = 0;
         let yaw = 0, pitch = 0.05, tiltX = 0, tiltY = 0;
         let still = false;
-        let prevTint = null, palNew = null, palOld = null;
+        let prevTint = null, palNew = null, palOld = null, sprNew = null, sprOld = null;
+        let hole = 0, hx = 0, hy = 0; // qora tuynuk kuchi va joyi
 
         const loop = makeLoop(frame, 30);
 
@@ -241,12 +245,8 @@
             H = canvas.clientHeight;
             if (!W || !H) return false;
             dpr = canvas.width / W;
-            if (style === 'pixel') {
-                cw = ch = W < 420 ? 6 : 8;
-            } else {
-                ch = W < 420 ? 9.5 : Math.min(12, Math.max(10, H / 44));
-                cw = ch * 0.6;
-            }
+            ch = W < 420 ? 9.5 : Math.min(12, Math.max(10, H / 44));
+            cw = ch * 0.6;
             COLS = Math.floor(W / cw);
             ROWS = Math.floor(H / ch);
             gx0 = Math.floor((W - COLS * cw) / 2);
@@ -332,6 +332,8 @@
         function paint() {
             palNew = ramp(colorOf(SCENES[si].tint));
             palOld = prevTint ? ramp(colorOf(prevTint)) : palNew;
+            sprNew = sprites(palNew);
+            sprOld = palOld === palNew ? sprNew : sprites(palOld);
         }
 
         // ---------------------------------------------------------- almashish
@@ -409,12 +411,18 @@
             const fr = Math.pow(0.8, f), K = 0.075 * f, decay = Math.pow(0.86, f);
             const drag = Math.pow(0.92, f), hfr = Math.pow(0.78, f), HK = 0.055 * f;
 
-            // logotip chapga-o'ngga sekin tebranadi va kursor tomonga biroz og'adi
+            // logotip 3D model kabi o'ng-chapga burilib turadi, biroz oldinga-orqaga egiladi
             const kr = 1 - Math.pow(0.9, f);
-            yaw += (0.34 * Math.sin(tau * 0.55) - yaw) * kr;
-            pitch += (0.05 + 0.08 * Math.sin(tau * 0.4 + 1) - pitch) * kr;
-            const tx = ptr.active ? (ptr.y / H - 0.5) * 0.7 : 0;
-            const tyy = ptr.active ? (ptr.x / W - 0.5) * 0.9 : 0;
+            yaw += (0.75 * Math.sin(clock * 0.42) - yaw) * kr;
+            pitch += (0.08 + 0.14 * Math.sin(clock * 0.31 + 1) - pitch) * kr;
+            const tx = ptr.active ? (ptr.y / H - 0.5) * 0.2 : 0;
+            const tyy = ptr.active ? (ptr.x / W - 0.5) * 0.25 : 0;
+            // qora tuynuk kursorga ergashadi, kursor kelganda paydo bo'lib, ketganda yopiladi
+            if (hole < 0.02) { hx = ptr.x; hy = ptr.y; }
+            hole += ((ptr.active ? 1 : 0) - hole) * (1 - Math.pow(0.86, f));
+            const kh = 1 - Math.pow(0.55, f);
+            hx += (ptr.x - hx) * kh;
+            hy += (ptr.y - hy) * kh;
             tiltX += (tx - tiltX) * 0.08 * f;
             tiltY += (tyy - tiltY) * 0.08 * f;
             const [ca, sa, cp, sp] = rot();
@@ -479,17 +487,51 @@
         }
 
         // ---------------------------------------------------------- chizish
+        // Nuqta uchun tayyor rasm: yumaloq o'zak va atrofida xira nur
+        const SPR = 32, CORE = 5;
+        function sprites(pal) {
+            const dark = isDark();
+            return pal.map((col, l) => {
+                if (!l) return null;
+                const c = document.createElement('canvas');
+                c.width = c.height = SPR;
+                const g = c.getContext('2d');
+                g.fillStyle = col;
+                for (let r = SPR / 2; r > CORE; r -= 1.5) {
+                    g.globalAlpha = dark ? 0.05 : 0.025;
+                    g.beginPath();
+                    g.arc(SPR / 2, SPR / 2, r, 0, 7);
+                    g.fill();
+                }
+                g.globalAlpha = 1;
+                g.beginPath();
+                g.arc(SPR / 2, SPR / 2, CORE, 0, 7);
+                g.fill();
+                return c;
+            });
+        }
+
         function render() {
             if (!palNew) paint();
             const [ca, sa, cp, sp] = rot();
-            zb.fill(-1e9);
-            lev.fill(0);
-            kind.fill(0);
-            gch.fill(0);
+            const dots = style === 'pixel';
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.clearRect(0, 0, W, H);
+            if (!dots) {
+                zb.fill(-1e9);
+                lev.fill(0);
+                kind.fill(0);
+                gch.fill(0);
+            }
             const cells = COLS * ROWS;
-            const rep = ptr.active && !still;
-            const R = Math.min(W, H) * 0.15;
-            const R2 = R * R;
+            // Butun shakl yuqoriga-pastga mayin suzadi
+            const bob = still ? 0 : Math.sin(clock * 0.9) * S * 0.05;
+            // Qora tuynuk: kursor atrofidagi nuqtalar halqaga siqiladi va biroz buraladi
+            const h = still ? 0 : hole;
+            const m0 = Math.min(W, H);
+            const RIN = m0 * 0.1 * h, ROUT = m0 * 0.3, RO2 = ROUT * ROUT, SWIRL = 0.5 * h;
+            const rb = W < 420 ? 1.5 : 1.9;
+            const sprN = sprNew, sprO = sprOld;
             // Logotip ustidan yaltiroq chiziq o'tib turadi
             let gpos = 99;
             if (!still && tau > 1.6) {
@@ -521,7 +563,7 @@
                     }
                     level = 1 + Math.min(8, Math.max(0, (L * 8.6) | 0));
                 } else {
-                    if (i % 3) continue; // havodagi bo'laklarning uchdan biri chiziladi — bulut yengil
+                    if (i % (dots ? 5 : 3)) continue; // havodagi bo'laklarning bir qismi chiziladi — bulut yengil
                     X = wx[i]; Y = wy[i]; Z = wz[i];
                     level = Math.max(3, Math.min(8, Math.round(6 + Z * 3)));
                     // eski logotip bo'laklari uchib borgani sari xiralashadi
@@ -531,25 +573,34 @@
                 }
 
                 const pf = CAM / (CAM - Z);
-                const scx = cx + X * S * pf;
-                const scy = cy - Y * S * pf;
+                let scx = cx + X * S * pf;
+                let scy = cy - Y * S * pf + bob;
                 if (m === 0) {
                     sx[i] = scx;
                     sy[i] = scy;
-                    if (rep) {
-                        // kursor yaqinidagi nuqtalar chetga suriladi va keyin joyiga qaytadi
-                        const dx = scx - ptr.x, dy = scy - ptr.y, dd = dx * dx + dy * dy;
-                        if (dd < R2 && dd > 0.01) {
-                            const d = Math.sqrt(dd), q = 1 - d / R, push = q * q * 0.05;
-                            ox[i] += (dx / d) * push;
-                            oy[i] -= (dy / d) * push;
-                        }
-                    }
+                    if (dots && i % 5) continue; // nuqtalar siyrak bo'lsin
                 } else {
                     // maydon chetiga yaqinlashgan bo'laklar so'nadi — chegara ko'rinmaydi
                     const fade = (R0 - Math.hypot(scx - cx, scy - cy)) / (R0 * 0.35);
                     if (fade <= 0) continue;
                     if (fade < 1) level = Math.max(1, Math.round(level * fade));
+                }
+                if (h > 0.01) {
+                    const dx = scx - hx, dy = scy - hy, dd = dx * dx + dy * dy;
+                    if (dd < RO2) {
+                        const d = Math.sqrt(dd) || 0.01, q = 1 - d / ROUT, q2 = q * q;
+                        const sc = (d + RIN * q2) / d, a = SWIRL * q2;
+                        const c = Math.cos(a), s = Math.sin(a);
+                        scx = hx + (dx * c - dy * s) * sc;
+                        scy = hy + (dx * s + dy * c) * sc;
+                        level = Math.min(9, level + ((q * 3 * h) | 0)); // halqa yorqinroq
+                    }
+                }
+
+                if (dots) {
+                    const sz = rb * (0.7 + 0.07 * level) * pf * (SPR / CORE);
+                    ctx.drawImage((k ? sprO : sprN)[level], scx - sz / 2, scy - sz / 2, sz, sz);
+                    continue;
                 }
                 if (scx < gx0 || scy < gy0) continue;
                 const col = ((scx - gx0) / cw) | 0, row = ((scy - gy0) / ch) | 0;
@@ -561,6 +612,7 @@
                 kind[c] = k;
                 gch[c] = gc;
             }
+            if (dots) return;
 
             // Nuqta tushmay qolgan yakka katakni to'ldirish: faqat to'rt tomoni ham band bo'lsa —
             // logotipdagi ingichka teshiklar (masalan JS harflari) ochiq qoladi
@@ -573,22 +625,7 @@
                 }
             }
 
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            ctx.clearRect(0, 0, W, H);
             const pals = [palNew, palOld];
-            if (style === 'pixel') {
-                const sz = cw - (cw >= 8 ? 2 : 1);
-                const o = sz / 2;
-                for (let kk = 0; kk < 2; kk++) {
-                    for (let l = 1; l <= 9; l++) {
-                        ctx.fillStyle = pals[kk][l];
-                        for (let c = 0; c < cells; c++) {
-                            if (lev[c] === l && kind[c] === kk) ctx.fillRect(cellX[c] - o, cellY[c] - o, sz, sz);
-                        }
-                    }
-                }
-                return;
-            }
             ctx.font = `700 ${ch.toFixed(1)}px ${MONO}`;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
