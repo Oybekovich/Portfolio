@@ -13,6 +13,7 @@ Olimboyev A'lobek Oybekovichning shaxsiy portfolio sayti: loyihalar, sertifikatl
 | `api/contact.js` | Vercel serverless funksiyasi: aloqa formasidan kelgan xabarni Telegram botga yuboradi |
 | `cv.html`, `cv.pdf` | Rezyume |
 | `certs/` | Sertifikat rasmlari (WebP) |
+| `projects/` | Loyiha kartalaridagi rasmlar — har loyiha saytining skrinshoti (WebP, 640 va 1280 px) |
 | `icons/stack.svg` | "Skills" bo'limidagi texnologiya belgilari (SVG sprayt: Simple Icons — CC0, Lucide — ISC) |
 
 Build bosqichi yo'q: oddiy statik fayllar va bitta serverless funksiya.
