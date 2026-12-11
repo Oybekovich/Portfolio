@@ -34,9 +34,9 @@
     <meta property="og:url" content="https://oybekovic.uz/" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg?v=3" />
     <link rel="shortcut icon" type="image/svg+xml" href="favicon.svg?v=3" />
-    <link rel="stylesheet" href="style.css?v=20261209" />
-    <script src="script.js?v=20261209" defer></script>
-    <script src="hero-visuals.js?v=20261209" defer></script>
+    <link rel="stylesheet" href="style.css?v=20261211" />
+    <script src="script.js?v=20261211" defer></script>
+    <script src="hero-visuals.js?v=20261211" defer></script>
   </head>
 
   <body class="dark" id="body">
@@ -235,7 +235,7 @@
             </div>
           </div>
 
-          <div class="hero-visual" id="hero-visual" data-variant="code">
+          <div class="hero-visual" id="hero-visual" data-variant="geometry">
             <div class="hero-image-wrapper">
               <div class="hero-glow"></div>
 
@@ -262,143 +262,31 @@
                 </div>
               </div>
 
-              <!-- 1. Kod muharriri: developer.js harfma-harf yoziladi -->
-              <div class="hv-stage hv-code" data-hero="code" aria-hidden="true">
-                <div class="hv-code-bar">
-                  <span class="hv-code-dot"></span><span class="hv-code-dot"></span><span class="hv-code-dot"></span>
-                  <span class="hv-code-tab">developer.js</span>
-                </div>
-                <div class="hv-code-body"></div>
-                <div class="hv-code-term"><span class="hv-code-prompt">$</span> <span class="hv-code-cmd"></span><span class="hv-code-out"></span></div>
-              </div>
-
-              <!-- 2. Ko'nikmalar sferasi: 3D aylanadigan teglar -->
-              <div class="hv-stage hv-sphere" data-hero="sphere">
-                <div class="hv-sphere-globe" aria-hidden="true"></div>
-                <div class="hv-sphere-core" aria-hidden="true">&lt;/&gt;</div>
-                <ul class="hv-sphere-tags" aria-label="Skills"></ul>
-                <span
-                  class="hv-hint lang-text"
-                  data-en="Drag to spin"
-                  data-uz="Aylantirish uchun suring"
-                  data-ru="Потяните, чтобы вращать"
-                  >Drag to spin</span
-                >
-              </div>
-
-              <!-- 3. ASCII donut: matn belgilaridan chizilgan 3D halqa -->
-              <div class="hv-stage hv-ascii" data-hero="ascii">
-                <canvas class="hv-canvas" role="img" aria-label="ASCII 3D torus"></canvas>
-                <div class="hv-ascii-hud" aria-hidden="true">
-                  <span>donut.js</span><span class="hv-ascii-fps">54×32</span>
-                </div>
-              </div>
-
-              <!-- 4. Zarrachalar: belgi minglab nuqtadan yig'iladi, kursor tarqatadi -->
-              <div class="hv-stage hv-particles" data-hero="particles">
-                <canvas class="hv-canvas" role="img" aria-label="Particle symbol"></canvas>
-                <span
-                  class="hv-hint lang-text"
-                  data-en="Move the cursor · click to scatter"
-                  data-uz="Kursorni yurgizing · bosib tarqating"
-                  data-ru="Ведите курсором · клик — разлёт"
-                  >Move the cursor · click to scatter</span
-                >
-              </div>
-
-              <!-- 5. Suyuq gradient: WebGL sheyder, kursor oqimni buradi -->
-              <div class="hv-stage hv-liquid" data-hero="liquid">
+              <!-- ASCII zarracha dvigateli: nuqtalar shakldan shaklga oqadi (hero-visuals.js) -->
+              <div class="hv-stage hv-morph">
                 <canvas class="hv-canvas" aria-hidden="true"></canvas>
-                <div class="hv-liquid-grain" aria-hidden="true"></div>
-                <div class="hv-liquid-card">
-                  <div class="status-header">
-                    <span class="status-label">STATUS</span>
-                    <div class="status-dot"></div>
-                  </div>
-                  <p
-                    class="status-text lang-text"
-                    data-en="Student at Al-Xorazmiy Vorislari Project"
-                    data-uz="Al-Xorazmiy Vorislari loyihasi talabasi"
-                    data-ru="Студент проекта Al-Xorazmiy Vorislari"
-                  >
-                    Student at Al-Xorazmiy Vorislari Project
-                  </p>
-                </div>
-              </div>
-
-              <!-- 6. Bento: jonli mini-kartalar -->
-              <div class="hv-stage hv-bento" data-hero="bento">
-                <div class="hv-tile hv-t-status">
-                  <div class="hv-tile-head">
-                    <span class="hv-pulse" aria-hidden="true"></span>
-                    <span class="hv-tile-label">STATUS</span>
-                  </div>
-                  <p
-                    class="hv-tile-text lang-text"
-                    data-en="Student at Al-Xorazmiy Vorislari · since 2024"
-                    data-uz="Al-Xorazmiy Vorislari talabasi · 2024-yildan"
-                    data-ru="Студент Al-Xorazmiy Vorislari · с 2024 года"
-                  >
-                    Student at Al-Xorazmiy Vorislari · since 2024
-                  </p>
-                </div>
-                <div class="hv-tile hv-t-clock">
+                <div class="hv-m-top">
+                  <span class="hv-m-idx">01 / 05</span>
                   <span
-                    class="hv-tile-label lang-text"
-                    data-en="Local time"
-                    data-uz="Mahalliy vaqt"
-                    data-ru="Местное время"
-                    >Local time</span
+                    class="hv-m-hint hv-m-hint-mouse lang-text"
+                    data-en="Move the cursor · click to scatter"
+                    data-uz="Kursorni yurgizing · bosib tarqating"
+                    data-ru="Ведите курсором · клик — разлёт"
+                    >Move the cursor · click to scatter</span
                   >
-                  <p class="hv-clock"><span class="hv-clock-hm">--:--</span><span class="hv-clock-s">:--</span></p>
                   <span
-                    class="hv-tile-sub lang-text"
-                    data-en="Uzbekistan · UTC+5"
-                    data-uz="O'zbekiston · UTC+5"
-                    data-ru="Узбекистан · UTC+5"
-                    >Uzbekistan · UTC+5</span
-                  >
-                  <span class="hv-clock-icon" aria-hidden="true"></span>
-                </div>
-                <div class="hv-tile hv-t-shipped">
-                  <span
-                    class="hv-tile-label lang-text"
-                    data-en="Live products"
-                    data-uz="Ishlab turgan mahsulotlar"
-                    data-ru="Работающие продукты"
-                    >Live products</span
-                  >
-                  <p class="hv-big" data-count="2">2</p>
-                  <span class="hv-tile-sub">Zone Manager<br />Game Club Management</span>
-                </div>
-                <div class="hv-tile hv-t-stack">
-                  <div class="hv-marquee" aria-label="Stack">
-                    <div class="hv-marquee-track">
-                      <span>HTML5</span><span>CSS3</span><span>JavaScript</span><span>Tailwind CSS</span><span>SCSS</span><span>Git</span><span>Supabase</span><span>PostgreSQL</span><span>PWA</span><span>C# · .NET</span><span>SignalR</span><span>WPF</span><span>Vercel</span>
-                      <span aria-hidden="true">HTML5</span><span aria-hidden="true">CSS3</span><span aria-hidden="true">JavaScript</span><span aria-hidden="true">Tailwind CSS</span><span aria-hidden="true">SCSS</span><span aria-hidden="true">Git</span><span aria-hidden="true">Supabase</span><span aria-hidden="true">PostgreSQL</span><span aria-hidden="true">PWA</span><span aria-hidden="true">C# · .NET</span><span aria-hidden="true">SignalR</span><span aria-hidden="true">WPF</span><span aria-hidden="true">Vercel</span>
-                    </div>
-                  </div>
-                </div>
-                <div class="hv-tile hv-t-certs">
-                  <p class="hv-big" data-count="6">6</p>
-                  <span
-                    class="hv-tile-sub lang-text"
-                    data-en="certificates"
-                    data-uz="sertifikat"
-                    data-ru="сертификатов"
-                    >certificates</span
+                    class="hv-m-hint hv-m-hint-touch lang-text"
+                    data-en="Tap to scatter"
+                    data-uz="Bosib tarqating"
+                    data-ru="Коснитесь — разлёт"
+                    >Tap to scatter</span
                   >
                 </div>
-                <div class="hv-tile hv-t-tests">
-                  <p class="hv-big"><span data-count="1000">1000</span>+</p>
-                  <span
-                    class="hv-tile-sub lang-text"
-                    data-en="end-to-end checks"
-                    data-uz="end-to-end tekshiruv"
-                    data-ru="end-to-end проверок"
-                    >end-to-end checks</span
-                  >
+                <div class="hv-m-cap">
+                  <p class="hv-m-title"></p>
+                  <p class="hv-m-sub"></p>
                 </div>
+                <div class="hv-m-bar"></div>
               </div>
             </div>
 
@@ -412,12 +300,12 @@
                 >Choose a visual</span
               >
               <div class="hv-switcher-btns">
-                <button type="button" class="hv-pick" data-pick="code" aria-pressed="false"><b>1</b><span class="lang-text" data-en="Code" data-uz="Kod" data-ru="Код">Code</span></button>
-                <button type="button" class="hv-pick" data-pick="sphere" aria-pressed="false"><b>2</b><span class="lang-text" data-en="Sphere" data-uz="Sfera" data-ru="Сфера">Sphere</span></button>
-                <button type="button" class="hv-pick" data-pick="ascii" aria-pressed="false"><b>3</b><span>ASCII</span></button>
-                <button type="button" class="hv-pick" data-pick="particles" aria-pressed="false"><b>4</b><span class="lang-text" data-en="Particles" data-uz="Zarrachalar" data-ru="Частицы">Particles</span></button>
-                <button type="button" class="hv-pick" data-pick="liquid" aria-pressed="false"><b>5</b><span class="lang-text" data-en="Liquid" data-uz="Suyuq" data-ru="Жидкость">Liquid</span></button>
-                <button type="button" class="hv-pick" data-pick="bento" aria-pressed="false"><b>6</b><span>Bento</span></button>
+                <button type="button" class="hv-pick" data-pick="geometry" aria-pressed="false"><b>1</b><span class="lang-text" data-en="Geometry" data-uz="Geometriya" data-ru="Геометрия">Geometry</span></button>
+                <button type="button" class="hv-pick" data-pick="story" aria-pressed="false"><b>2</b><span class="lang-text" data-en="Story" data-uz="Hikoya" data-ru="История">Story</span></button>
+                <button type="button" class="hv-pick" data-pick="hello" aria-pressed="false"><b>3</b><span class="lang-text" data-en="Hello" data-uz="Salom" data-ru="Привет">Hello</span></button>
+                <button type="button" class="hv-pick" data-pick="globe" aria-pressed="false"><b>4</b><span class="lang-text" data-en="Globe" data-uz="Globus" data-ru="Глобус">Globe</span></button>
+                <button type="button" class="hv-pick" data-pick="stack" aria-pressed="false"><b>5</b><span class="lang-text" data-en="Stack" data-uz="Stack" data-ru="Стек">Stack</span></button>
+                <button type="button" class="hv-pick" data-pick="showreel" aria-pressed="false"><b>6</b><span class="lang-text" data-en="Mix" data-uz="Aralash" data-ru="Микс">Mix</span></button>
                 <button type="button" class="hv-pick" data-pick="classic" aria-pressed="false"><b>0</b><span class="lang-text" data-en="Current" data-uz="Hozirgi" data-ru="Текущий">Current</span></button>
               </div>
             </div>

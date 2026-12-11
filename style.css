@@ -1793,8 +1793,8 @@ body:not(.dark) .stack-chip {
 }
 
 /* ==========================================================================
-   Hero vizuallari — About'ning o'ng tomoni uchun 6 variant va tanlagich
-   (vaqtinchalik: egasi bittasini tanlagach qolganlari olib tashlanadi)
+   Hero vizuali — ASCII zarracha dvigateli (hero-visuals.js) va variant tanlagich
+   (tanlagich vaqtinchalik: egasi bittasini tanlagach olib tashlanadi)
    ========================================================================== */
 .hero-visual {
     width: 100%;
@@ -1813,24 +1813,12 @@ body:not(.dark) .stack-chip {
     display: none;
     border-radius: 1.5rem;
     border: 1px solid var(--border-color);
-    background-color: var(--card-bg);
     overflow: hidden;
     animation: hvIn 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.hero-visual[data-variant="code"] .hv-code {
-    display: flex;
-}
-
-.hero-visual[data-variant="sphere"] .hv-sphere,
-.hero-visual[data-variant="ascii"] .hv-ascii,
-.hero-visual[data-variant="particles"] .hv-particles,
-.hero-visual[data-variant="liquid"] .hv-liquid {
+.hero-visual:not([data-variant="classic"]) .hv-morph {
     display: block;
-}
-
-.hero-visual[data-variant="bento"] .hv-bento {
-    display: grid;
 }
 
 .hero-visual:not([data-variant="classic"]) .hv-classic {
@@ -1839,29 +1827,6 @@ body:not(.dark) .stack-chip {
 
 .hero-visual[data-variant="classic"] .hv-classic {
     animation: hvFade 0.5s ease;
-}
-
-.hv-canvas {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    display: block;
-}
-
-.hv-hint {
-    position: absolute;
-    left: 50%;
-    bottom: 4%;
-    transform: translateX(-50%);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 11px;
-    font-size: max(10px, 2.4cqw);
-    letter-spacing: 0.04em;
-    color: var(--text-muted);
-    white-space: nowrap;
-    pointer-events: none;
-    opacity: 0.8;
 }
 
 @keyframes hvIn {
@@ -1882,506 +1847,186 @@ body:not(.dark) .stack-chip {
     }
 }
 
-/* --- 1. Kod muharriri --- */
-.hv-code {
-    --c-bg: #ffffff;
-    --c-bar: #f4f4f5;
-    --c-ln: #a1a1aa;
-    --c-p: #374151;
-    --c-k: #c2410c;
-    --c-s: #15803d;
-    --c-prop: #1d4ed8;
-    --c-n: #7c3aed;
-    --c-com: #6b7280;
-    --c-fn: #b45309;
-    --c-ok: #15803d;
-    flex-direction: column;
-    background: var(--c-bg);
-    color: var(--c-p);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
-    font-size: 13px;
-    font-size: max(9.5px, 2.9cqw);
-    box-shadow: 0 30px 60px -25px rgba(0, 0, 0, 0.45);
+/* Sahna: to'q (yoki och) fon, xira nuqtali to'r va pastki qismi sarlavha uchun so'nadi */
+.hv-morph {
+    --hv-bg: #fffaf3;
+    --hv-dot: rgba(120, 113, 108, 0.16);
+    background-color: var(--hv-bg);
+    background-image: radial-gradient(circle, var(--hv-dot) 1px, transparent 1.5px);
+    background-size: 18px 18px;
+    background-position: center;
 }
 
-.dark .hv-code {
-    --c-bg: #0f0f11;
-    --c-bar: #17171a;
-    --c-ln: #52525b;
-    --c-p: #d4d4d8;
-    --c-k: #fb923c;
-    --c-s: #86efac;
-    --c-prop: #7dd3fc;
-    --c-n: #c4b5fd;
-    --c-com: #8b8b94;
-    --c-fn: #fcd34d;
-    --c-ok: #4ade80;
+.dark .hv-morph {
+    --hv-bg: #0b0b0d;
+    --hv-dot: rgba(255, 255, 255, 0.07);
 }
 
-.hv-code-bar {
-    display: flex;
-    align-items: center;
-    gap: 0.5em;
-    padding: 0.85em 1.1em;
-    background: var(--c-bar);
-    border-bottom: 1px solid var(--border-color);
+.hv-morph::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 30%;
+    background: linear-gradient(to top, var(--hv-bg) 35%, transparent);
+    pointer-events: none;
+    z-index: 1;
 }
 
-.hv-code-dot {
-    width: 0.85em;
-    height: 0.85em;
-    border-radius: 50%;
-    background: #ff5f57;
-}
-
-.hv-code-dot:nth-child(2) {
-    background: #febc2e;
-}
-
-.hv-code-dot:nth-child(3) {
-    background: #28c840;
-}
-
-.hv-code-tab {
-    margin-left: 0.8em;
-    padding: 0.25em 0.8em;
-    border-radius: 0.45em;
-    background: var(--c-bg);
-    font-size: 0.9em;
-    border-bottom: 2px solid var(--accent);
-}
-
-.hv-code-body {
-    flex: 1;
-    padding: 1.1em 1em 0 0;
-    line-height: 1.75;
-    counter-reset: ln;
-    overflow: hidden;
-    transition: opacity 0.4s ease;
-}
-
-.hv-ln {
+.hv-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     display: block;
-    white-space: pre;
-    min-height: 1.75em;
+    cursor: crosshair;
 }
 
-.hv-ln::before {
-    counter-increment: ln;
-    content: counter(ln);
-    display: inline-block;
-    width: 3.1em;
-    padding-right: 1.1em;
-    text-align: right;
-    color: var(--c-ln);
+.hv-m-top,
+.hv-m-cap,
+.hv-m-bar {
+    position: absolute;
+    left: 1.1rem;
+    right: 1.1rem;
+    z-index: 2;
 }
 
-.hv-k { color: var(--c-k); }
-.hv-s { color: var(--c-s); }
-.hv-prop { color: var(--c-prop); }
-.hv-n { color: var(--c-n); }
-.hv-com { color: var(--c-com); font-style: italic; }
-.hv-fn { color: var(--c-fn); }
-.hv-v { color: var(--c-p); font-weight: 600; }
-
-.hv-caret {
-    display: inline-block;
-    width: 0.55em;
-    height: 1.2em;
-    margin-left: 1px;
-    vertical-align: -0.22em;
-    background: var(--accent);
-    animation: hvBlink 1s steps(1) infinite;
+.hv-m-top {
+    top: 0.95rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+    font-size: max(10px, 2.3cqw);
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    pointer-events: none;
 }
 
-.hv-code-term {
-    min-height: 4.6em;
-    padding: 0.8em 1.1em;
-    background: var(--c-bar);
-    border-top: 1px solid var(--border-color);
-    line-height: 1.6;
-    white-space: pre;
-    transition: opacity 0.4s ease;
-}
-
-.hv-code-prompt {
+.hv-m-idx {
     color: var(--accent);
     font-weight: 700;
 }
 
-.hv-code-out {
-    display: block;
-    color: var(--c-ok);
+.hv-m-hint {
+    opacity: 0.75;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
-.hv-code.is-clearing .hv-code-body,
-.hv-code.is-clearing .hv-code-term {
-    opacity: 0;
+/* Sichqonchasiz (sensorli) qurilmada "kursor" so'zi o'rniga qisqa yozuv */
+.hv-m-hint-touch {
+    display: none;
 }
 
-@keyframes hvBlink {
-    50% {
-        opacity: 0;
+@media (hover: none) {
+    .hv-m-hint-mouse {
+        display: none;
+    }
+
+    .hv-m-hint-touch {
+        display: inline;
     }
 }
 
-/* --- 2. Ko'nikmalar sferasi --- */
-.hv-sphere {
-    cursor: grab;
-    touch-action: pan-y;
-    user-select: none;
-    -webkit-user-select: none;
+.hv-m-cap {
+    bottom: calc(0.6rem + 18px);
+    pointer-events: none;
 }
 
-.hv-sphere.is-dragging {
-    cursor: grabbing;
-}
-
-.hv-sphere-globe {
-    position: absolute;
-    left: 50%;
-    top: 47%;
-    width: 74%;
-    aspect-ratio: 1;
-    transform: translate(-50%, -50%);
-    border-radius: 50%;
-    border: 1px dashed rgba(249, 115, 22, 0.35);
-    background: radial-gradient(circle at 35% 30%, rgba(249, 115, 22, 0.14), transparent 62%);
-}
-
-.hv-sphere-globe::before,
-.hv-sphere-globe::after {
-    content: '';
-    position: absolute;
-    inset: -1px;
-    border-radius: 50%;
-    border: 1px solid rgba(249, 115, 22, 0.16);
-    transform: scaleY(0.3);
-}
-
-.hv-sphere-globe::after {
-    transform: scaleX(0.3);
-}
-
-.hv-sphere-core {
-    position: absolute;
-    left: 50%;
-    top: 47%;
-    transform: translate(-50%, -50%);
-    font: 700 32px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 7cqw;
-    color: var(--accent);
-    text-shadow: 0 0 28px rgba(249, 115, 22, 0.65);
-}
-
-.hv-sphere-tags {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    height: 94%;
+.hv-m-title {
     margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.hv-tag {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    display: flex;
-    align-items: center;
-    gap: 0.4em;
+    min-height: 1.15em;
     font-size: 15px;
-    font-size: 3.3cqw;
-    font-weight: 600;
-    white-space: nowrap;
+    font-size: max(13px, 3.4cqw);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: 0.1em;
     color: var(--text-color);
-    will-change: transform, opacity;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
-.hv-tag::before {
-    content: '';
-    width: 0.5em;
-    height: 0.5em;
-    border-radius: 50%;
-    background: var(--c, var(--accent));
-    box-shadow: 0 0 8px var(--c, var(--accent));
-}
-
-.hv-tag.is-core {
-    color: var(--accent);
-}
-
-/* --- 3. ASCII donut --- */
-.hv-ascii {
-    background: #fffaf3;
-}
-
-.dark .hv-ascii {
-    background: #0b0b0d;
-}
-
-.hv-ascii::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.035) 0 1px, transparent 1px 3px);
-    pointer-events: none;
-}
-
-.dark .hv-ascii::after {
-    background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 3px);
-}
-
-.hv-ascii-hud {
-    position: absolute;
-    left: 5%;
-    right: 5%;
-    top: 4%;
-    display: flex;
-    justify-content: space-between;
+.hv-m-sub {
+    margin: 0.4em 0 0;
+    min-height: 1.3em;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 11px;
-    font-size: 2.4cqw;
-    letter-spacing: 0.06em;
-    color: var(--accent);
-    opacity: 0.75;
-    pointer-events: none;
+    font-size: 12px;
+    font-size: max(10.5px, 2.55cqw);
+    line-height: 1.3;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
-.hv-ascii-hud span:first-child::before {
-    content: '● ';
-    color: #22c55e;
+.hv-m-sub.is-in {
+    animation: hvSubIn 0.6s ease 0.25s both;
 }
 
-.hv-ascii canvas {
+@keyframes hvSubIn {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* Sahnalar chizig'i (Instagram "stories" kabi); bosilsa shu sahnaga o'tadi */
+.hv-m-bar {
+    bottom: 0.6rem;
+    display: flex;
+    gap: 5px;
+}
+
+.hv-m-seg {
+    position: relative;
+    flex: 1;
+    height: 16px;
+    padding: 0;
+    border: 0;
+    background: none;
     cursor: pointer;
 }
 
-/* --- 4. Zarrachalar --- */
-.hv-particles {
-    cursor: crosshair;
-    touch-action: pan-y;
-}
-
-/* --- 5. Suyuq gradient (WebGL) --- */
-.hv-liquid {
-    background: #120804;
-    border-color: rgba(249, 115, 22, 0.28);
-}
-
-.hv-liquid.no-webgl {
-    background:
-        radial-gradient(circle at 30% 30%, rgba(251, 146, 60, 0.9), transparent 55%),
-        radial-gradient(circle at 75% 70%, rgba(225, 29, 72, 0.7), transparent 55%),
-        #1a0a04;
-}
-
-.hv-liquid-grain {
-    position: absolute;
-    inset: 0;
-    opacity: 0.22;
-    mix-blend-mode: overlay;
-    pointer-events: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-.hv-liquid-card {
-    position: absolute;
-    left: 6%;
-    right: 6%;
-    bottom: 6%;
-    padding: 1rem 1.25rem;
-    border-radius: 1rem;
-    color: #fff;
-    background: rgba(10, 5, 2, 0.38);
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    backdrop-filter: blur(14px) saturate(1.3);
-    -webkit-backdrop-filter: blur(14px) saturate(1.3);
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
-}
-
-.hv-liquid-card .status-label {
-    color: #fdba74;
-}
-
-/* --- 6. Bento --- */
-.hv-bento {
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: auto 1.2fr auto 0.8fr;
-    gap: 2.4cqw;
-    padding: 0;
-    background: none;
-    border: 0;
-    overflow: visible;
-}
-
-.hv-tile {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 1.2cqw;
-    min-width: 0;
-    padding: 3.6cqw 4cqw;
-    border-radius: 4cqw;
-    border: 1px solid var(--border-color);
-    background: var(--card-bg);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-    overflow: hidden;
-    transition: transform 0.25s ease, border-color 0.25s ease;
-}
-
-.hv-tile::before {
+.hv-m-seg::before,
+.hv-m-seg i {
     content: '';
     position: absolute;
-    inset: 0;
-    background: radial-gradient(42cqw circle at var(--mx, -999px) var(--my, -999px), rgba(249, 115, 22, 0.18), transparent 60%);
-    opacity: 0;
-    transition: opacity 0.3s ease;
-    pointer-events: none;
+    left: 0;
+    right: 0;
+    top: 7px;
+    height: 2px;
+    border-radius: 2px;
 }
 
-.hv-bento:hover .hv-tile::before {
-    opacity: 1;
+.hv-m-seg::before {
+    background: var(--border-color);
 }
 
-.hv-tile:hover {
-    transform: translateY(-3px);
-    border-color: rgba(249, 115, 22, 0.45);
+.hv-m-seg i {
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
 }
 
-.hv-t-status,
-.hv-t-stack {
-    grid-column: 1 / -1;
+.hv-m-seg:hover::before {
+    background: var(--text-muted);
 }
 
-.hv-tile-head {
-    display: flex;
-    align-items: center;
-    gap: 2cqw;
-}
-
-.hv-tile-label {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: max(9px, 2.3cqw);
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--accent);
-}
-
-.hv-tile-text {
-    font-size: max(12px, 3.6cqw);
-    font-weight: 600;
-    line-height: 1.3;
-}
-
-.hv-tile-sub {
-    font-size: max(10px, 2.7cqw);
-    line-height: 1.35;
-    color: var(--text-muted);
-}
-
-.hv-big {
-    font-size: 11cqw;
-    font-weight: 800;
-    line-height: 1;
-    letter-spacing: -0.04em;
-    font-variant-numeric: tabular-nums;
-}
-
-.hv-t-certs .hv-big,
-.hv-t-tests .hv-big {
-    color: var(--accent);
-}
-
-.hv-clock {
-    font-size: 9.5cqw;
-    font-weight: 800;
-    line-height: 1;
-    letter-spacing: -0.03em;
-    font-variant-numeric: tabular-nums;
-}
-
-.hv-clock-s {
-    font-size: 0.5em;
-    color: var(--accent);
-}
-
-.hv-clock-icon {
-    position: absolute;
-    top: 3.6cqw;
-    right: 4cqw;
-    width: 5cqw;
-    height: 5cqw;
-    border-radius: 50%;
-    background: #facc15;
-    box-shadow: 0 0 3cqw rgba(250, 204, 21, 0.7);
-}
-
-.hv-clock-icon.is-night {
-    background: transparent;
-    box-shadow: inset 1.4cqw -0.5cqw 0 0 #e5e7eb;
-}
-
-.hv-pulse {
-    width: 2cqw;
-    height: 2cqw;
-    border-radius: 50%;
-    background: #22c55e;
-    animation: hvPing 1.8s ease-out infinite;
-}
-
-@keyframes hvPing {
-    0% {
-        box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55);
-    }
-
-    70%,
-    100% {
-        box-shadow: 0 0 0 2.2cqw rgba(34, 197, 94, 0);
-    }
-}
-
-.hv-t-stack {
-    justify-content: center;
-    padding: 2.8cqw 0;
-}
-
-.hv-marquee {
-    overflow: hidden;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
-    mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
-}
-
-.hv-marquee-track {
-    display: flex;
-    gap: 2cqw;
-    width: max-content;
-    animation: hvMarquee 26s linear infinite;
-}
-
-.hv-marquee-track span {
-    padding: 1.2cqw 2.6cqw;
-    border-radius: 999px;
-    border: 1px solid var(--border-color);
-    background: var(--card-hover);
-    font-size: 2.8cqw;
-    font-weight: 600;
-    white-space: nowrap;
-}
-
-.hv-tile:hover .hv-marquee-track {
-    animation-play-state: paused;
-}
-
-@keyframes hvMarquee {
-    to {
-        transform: translateX(calc(-50% - 1cqw));
-    }
+.hv-m-seg:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 4px;
 }
 
 /* --- Tanlagich --- */
@@ -2456,17 +2101,8 @@ body:not(.dark) .stack-chip {
 
 @media (prefers-reduced-motion: reduce) {
     .hv-stage,
+    .hv-m-sub.is-in,
     .hero-visual[data-variant="classic"] .hv-classic {
         animation: none;
-    }
-
-    .hv-marquee-track,
-    .hv-pulse,
-    .hv-caret {
-        animation: none;
-    }
-
-    .hv-tile {
-        transition: none;
     }
 }

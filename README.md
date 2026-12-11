@@ -9,7 +9,7 @@ Olimboyev A'lobek Oybekovichning shaxsiy portfolio sayti: loyihalar, sertifikatl
 | `index.html` | Asosiy sahifa (matnlar `data-en` / `data-uz` / `data-ru` atributlarida) |
 | `style.css` | Hamma uslublar |
 | `script.js` | Til, mavzu, menyu, animatsiyalar va aloqa formasi |
-| `hero-visuals.js` | About'ning o'ng tomonidagi vizual: 6 ta variant va tanlagich (vaqtinchalik — bittasi tanlangach qolganlari olib tashlanadi; `?hero=1`…`6`, `?hero=0` — avvalgisi) |
+| `hero-visuals.js` | About'ning o'ng tomonidagi vizual — ASCII zarracha dvigateli: belgilar bir shakldan ikkinchisiga oqib o'tadi (6 ta variant: Geometriya, Hikoya, Salom, Globus, Stack, Aralash). Tanlagich vaqtinchalik — bittasi tanlangach qolganlari olib tashlanadi; `?hero=1`…`6`, `?hero=0` — avvalgi dizayn. Ma'lumotlar: Natural Earth (xarita), Simple Icons (CC0, logotiplar) |
 | `api/contact.js` | Vercel serverless funksiyasi: aloqa formasidan kelgan xabarni Telegram botga yuboradi |
 | `cv.html`, `cv.pdf` | Rezyume |
 | `certs/` | Sertifikat rasmlari (WebP) |
