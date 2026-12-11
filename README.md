@@ -13,10 +13,25 @@ Olimboyev A'lobek Oybekovichning shaxsiy portfolio sayti: loyihalar, sertifikatl
 | `api/contact.js` | Vercel serverless funksiyasi: aloqa formasidan kelgan xabarni Telegram botga yuboradi |
 | `cv.html`, `cv.pdf` | Rezyume |
 | `certs/` | Sertifikat rasmlari (WebP) |
-| `projects/` | Loyiha kartalaridagi rasmlar — har loyiha saytining skrinshoti (WebP, 640 va 1280 px) |
+| `projects/` | Loyiha kartalaridagi muqovalar: `<loyiha>-<til>-<640\|1280>.webp` — sarlavha, asosiy imkoniyatlar va haqiqiy ilova ekranlari; til almashganda rasm ham almashadi (`script.js`) |
+| `tools/covers/` | Muqovalarni yasovchi shablon (`cover.html`) va skript (`render.cjs`). Saytga joylanmaydi (`.vercelignore`) |
 | `icons/stack.svg` | "Skills" bo'limidagi texnologiya belgilari (SVG sprayt: Simple Icons — CC0, Lucide — ISC) |
 
 Build bosqichi yo'q: oddiy statik fayllar va bitta serverless funksiya.
+
+## Loyiha muqovalarini yangilash
+
+Matnni o'zgartirish uchun `tools/covers/cover.html` ichidagi `T` obyektini tahrirlang, keyin:
+
+```bash
+cd tools/covers && npm i --no-save playwright && npx playwright install chromium
+```
+
+```bash
+node tools/covers/render.cjs
+```
+
+Bitta loyiha va til: `node tools/covers/render.cjs hb uz` (`zm` — Zone Manager, `gc` — Game Club, `dq` — DAK Quiz, `hb` — Hisobim). Ilova ekranlari loyihalarning jonli saytlaridan olinadi, shuning uchun internet kerak.
 
 ## Aloqa formasi
 

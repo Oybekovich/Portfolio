@@ -20,6 +20,7 @@ themeToggle.addEventListener('click', () => {
 const langBtns = document.querySelectorAll('.lang-btn');
 const langTexts = document.querySelectorAll('.lang-text');
 const langPill = document.getElementById('lang-pill');
+const projectCovers = document.querySelectorAll('img[data-cover]');
 
 // Set active lang logic
 // instant=true: sahifa ochilganda pill animatsiyasiz joyiga qo'yiladi (layout shift bo'lmasin).
@@ -30,10 +31,17 @@ function setLanguage(lang, instant = false) {
         const textObject = el.dataset;
         if (textObject[lang]) {
             // For elements that might have icons inside, we just safely change textContent.
-            // But if it has inner elements, we might lose them. 
+            // But if it has inner elements, we might lose them.
             // In our HTML, `.lang-text` elements only contain text nodes.
             el.textContent = textObject[lang];
         }
+    });
+
+    // Loyiha muqovalaridagi yozuvlar ham shu tilda bo'lsin (projects/<loyiha>-<til>-<o'lcham>.webp)
+    if (needsText) projectCovers.forEach(img => {
+        const base = `projects/${img.dataset.cover}-${lang}`;
+        img.srcset = `${base}-640.webp 640w, ${base}-1280.webp 1280w`;
+        img.src = `${base}-640.webp`;
     });
     
     // Update inputs (placeholders/labels if needed)

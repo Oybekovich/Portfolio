@@ -1,0 +1,253 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>Loyiha muqovasi</title>
+<!-- Faqat muqova rasmini yasash uchun (render.cjs). Saytga kirmaydi. -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,600;1,7..72,500&family=Manrope:wght@500;600;700;800&family=Onest:wght@500;600;700;800&family=Unbounded:wght@700;800&family=DM+Sans:wght@500;600;700&family=JetBrains+Mono:wght@500;600&display=block" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1280px; height: 800px; overflow: hidden; background: #000; }
+
+  .cover {
+    position: relative; width: 1280px; height: 800px; overflow: hidden;
+    background: var(--bg); color: var(--fg); font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  .cover::before { /* rangli nur */
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(760px 560px at 86% 42%, var(--glow), transparent 70%),
+      radial-gradient(520px 420px at 4% 104%, var(--glow2), transparent 70%);
+  }
+  .cover::after { /* mayda nuqtali to'r */
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+    background-image: radial-gradient(rgba(255,255,255,.07) 1px, transparent 1.4px);
+    background-size: 26px 26px;
+    -webkit-mask-image: linear-gradient(100deg, #000 0%, transparent 55%);
+            mask-image: linear-gradient(100deg, #000 0%, transparent 55%);
+  }
+
+  /* --- Chap: matn --- */
+  .copy { position: absolute; left: 72px; top: 68px; width: 548px; z-index: 6; }
+  .brand { display: flex; align-items: center; gap: 14px; font-size: 25px; font-weight: 700; letter-spacing: -.01em; }
+  .brand .logo { width: 50px; height: 50px; border-radius: 13px; flex: none; display: block; }
+  .kicker {
+    margin-top: 58px; font-family: 'JetBrains Mono', monospace; font-weight: 600;
+    font-size: 17px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent);
+  }
+  h1 {
+    margin-top: 18px; font-family: var(--display); font-weight: var(--display-w, 800);
+    font-size: var(--h1, 62px); line-height: 1.06; letter-spacing: var(--h1-ls, -.025em);
+    text-wrap: balance;
+  }
+  h1 em { font-style: var(--em-style, normal); color: var(--accent); }
+
+  .chips { position: absolute; left: 72px; bottom: 66px; width: 580px; z-index: 6; display: flex; flex-wrap: wrap; gap: 10px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 10px; padding: 11px 18px 11px 14px;
+    border-radius: 999px; border: 1px solid var(--line); background: var(--chip);
+    font-size: 19px; font-weight: 600; white-space: nowrap;
+    backdrop-filter: blur(8px);
+  }
+  .chip svg { width: 21px; height: 21px; color: var(--accent); flex: none; }
+
+  /* --- O'ng: ilova ekranlari --- */
+  .stage { position: absolute; inset: 0; z-index: 3; }
+  .shot { position: absolute; overflow: hidden; background: #000; }
+  .shot img { display: block; width: 100%; }
+  .desk {
+    border-radius: 16px; border: 1px solid rgba(255,255,255,.14);
+    box-shadow: 0 50px 100px -20px rgba(0,0,0,.75), 0 0 0 1px rgba(0,0,0,.4);
+  }
+  .bar {
+    height: 34px; display: flex; align-items: center; gap: 8px; padding: 0 16px;
+    background: #0d1219; border-bottom: 1px solid rgba(255,255,255,.08);
+    font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #6f7d90;
+  }
+  .bar i { width: 11px; height: 11px; border-radius: 50%; background: #2a3443; }
+  .bar span { margin-left: 10px; }
+  .phone {
+    border-radius: 40px; border: 9px solid #0b0b0d; outline: 1px solid rgba(255,255,255,.16);
+    box-shadow: 0 46px 90px -18px rgba(0,0,0,.8);
+  }
+  .phone img { height: 100%; object-fit: cover; object-position: top; }
+
+  .pill {
+    position: absolute; z-index: 7; display: flex; align-items: center; gap: 12px;
+    padding: 14px 20px 14px 14px; border-radius: 18px;
+    background: var(--pill-bg, rgba(20,24,34,.86)); border: 1px solid rgba(255,255,255,.14);
+    box-shadow: 0 24px 50px -12px rgba(0,0,0,.7); backdrop-filter: blur(10px);
+    font-size: 20px; font-weight: 700; white-space: nowrap;
+  }
+  .pill .ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: none; }
+  .pill .ic svg { width: 22px; height: 22px; }
+  .pill small { display: block; font-size: 15px; font-weight: 500; opacity: .7; margin-top: 2px; }
+
+  /* ===== Zone Manager ===== */
+  .zm { --bg: #12110d; --fg: #ece8dd; --accent: #6cc39b; --glow: rgba(35,112,79,.42); --glow2: rgba(108,195,155,.12);
+        --line: rgba(236,232,221,.16); --chip: rgba(30,28,22,.8); --sans: 'Manrope', sans-serif;
+        --display: 'Literata', serif; --display-w: 600; --em-style: italic; --h1: 64px; --h1-ls: -.02em; }
+  .zm h1 em { font-weight: 500; }
+
+  /* ===== Game Club Management ===== */
+  .gc { --bg: #0b0f14; --fg: #e8eef5; --accent: #e9a93c; --glow: rgba(233,169,60,.17); --glow2: rgba(91,141,239,.14);
+        --line: rgba(232,238,245,.14); --chip: rgba(21,28,37,.85); --sans: 'Onest', sans-serif; --display: 'Onest', sans-serif; }
+  .kiosk {
+    position: absolute; border-radius: 14px; border: 10px solid #141a22; outline: 1px solid rgba(255,255,255,.14);
+    background: radial-gradient(120% 90% at 50% 0%, #1b2433, #090c11);
+    box-shadow: 0 40px 80px -16px rgba(0,0,0,.85);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  }
+  .kiosk .k-lock { width: 38px; height: 38px; color: #e9a93c; }
+  .kiosk .k-no { font-size: 54px; font-weight: 800; letter-spacing: -.02em; line-height: 1; margin-top: 6px; }
+  .kiosk .k-t { font-size: 17px; color: #93a1b4; margin-top: 8px; font-weight: 500; }
+  .kiosk-stand { position: absolute; width: 90px; height: 34px; background: linear-gradient(#1a212b, #10151c); clip-path: polygon(22% 0, 78% 0, 100% 100%, 0 100%); }
+  .lan { position: absolute; z-index: 4; border: 0 dashed rgba(233,169,60,.6); }
+  .lan-label {
+    position: absolute; z-index: 5; font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 600;
+    color: #e9a93c; background: #0b0f14; padding: 4px 10px; border-radius: 8px; border: 1px solid rgba(233,169,60,.4);
+  }
+
+  /* ===== DAK Quiz ===== */
+  .dq { --bg: #0b0b10; --fg: #ecebf5; --accent: #9b8cff; --glow: rgba(124,108,255,.30); --glow2: rgba(224,85,155,.16);
+        --line: rgba(236,235,245,.14); --chip: rgba(24,23,33,.85); --sans: 'DM Sans', sans-serif;
+        --display: 'Unbounded', sans-serif; --display-w: 700; --h1: 50px; --h1-ls: -.02em; }
+  .dq h1 { line-height: 1.14; }
+  .dq .wordmark {
+    font-family: 'Unbounded', sans-serif; font-weight: 800; font-size: 28px; letter-spacing: -.01em;
+    background: linear-gradient(90deg, #8b7bff, #e0559b); -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+
+  /* ===== Hisobim ===== */
+  .hb { --bg: #080b16; --fg: #eef2ff; --accent: #7d97ff; --glow: rgba(74,108,247,.40); --glow2: rgba(125,151,255,.14);
+        --line: rgba(238,242,255,.15); --chip: rgba(20,28,48,.85); --sans: 'Manrope', sans-serif; --display: 'Manrope', sans-serif; --h1: 64px; }
+  .hb .phone { border-color: #12182a; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const q = new URLSearchParams(location.search);
+const P = q.get('p') || 'zm';
+const L = q.get('l') || 'en';
+const DAK = q.get('dak') || '';
+
+const I = { // Lucide (ISC) belgilari
+  timer: '<line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/>',
+  receipt: '<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/>',
+  book: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+  monitor: '<rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/>',
+  lock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  power: '<path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/>',
+  layers: '<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
+  checks: '<path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>',
+  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  swap: '<path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>',
+  cloud: '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+};
+const svg = (n, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ${extra}>${I[n]}</svg>`;
+const chips = list => `<div class="chips">${list.map(([ic, t]) => `<span class="chip">${svg(ic)}${t}</span>`).join('')}</div>`;
+
+const ZM = 'https://zone-manager-uz.vercel.app/img/';
+const GC = 'https://game-club-management.vercel.app/img/';
+const HB = 'https://hisobim-website.vercel.app/assets/';
+
+const T = {
+  zm: {
+    brand: `<img class="logo" src="${ZM}icon.png" alt="">Zone Manager`,
+    kicker: { en: 'Billiards · Table tennis · PlayStation', uz: 'Billiard · Stol tennisi · PlayStation', ru: 'Бильярд · Теннис · PlayStation' },
+    h1: { en: 'Every table timed and billed — <em>to the second.</em>', uz: 'Har bir stol vaqti va hisobi — <em>soniyagacha.</em>', ru: 'Время и счёт каждого стола — <em>до секунды.</em>' },
+    chips: { en: [['timer', 'Live timers'], ['receipt', 'Auto bill'], ['book', 'Debt book']],
+             uz: [['timer', 'Jonli taymer'], ['receipt', 'Avtomatik hisob'], ['book', 'Qarz daftar']],
+             ru: [['timer', 'Живой таймер'], ['receipt', 'Автосчёт'], ['book', 'Книга долгов']] },
+    stage: () => `
+      <div class="shot desk" style="left:676px;top:118px;width:820px;height:512px">
+        <img src="${ZM}d-grid-${L}.webp" style="width:1010px;margin-left:-190px" alt=""></div>
+      <div class="shot phone" style="left:640px;top:292px;width:262px;height:566px">
+        <img src="${ZM}m-panel-${L}.webp" alt=""></div>`,
+  },
+  gc: {
+    brand: `<svg class="logo" viewBox="0 0 96 96"><rect width="96" height="96" rx="24" fill="#e9a93c"/><rect x="22" y="26" width="52" height="34" rx="6" fill="none" stroke="#1a1205" stroke-width="6"/><path d="M40 70h16" stroke="#1a1205" stroke-width="6" stroke-linecap="round"/><circle cx="48" cy="43" r="6" fill="#1a1205"/></svg>Game Club Management`,
+    kicker: { en: 'Computer clubs · Windows · Offline LAN', uz: 'Kompyuter klublari · Windows · Internetsiz', ru: 'Компьютерные клубы · Без интернета' },
+    h1: { en: 'Every PC in the club, run from <em>one admin desk.</em>', uz: 'Klubdagi barcha kompyuterlar — <em>bitta admin stolidan.</em>', ru: 'Все ПК клуба — <em>с одного места админа.</em>' },
+    chips: { en: [['timer', 'Timer & VIP'], ['lock', 'Kiosk lock'], ['power', 'Wake-on-LAN']],
+             uz: [['timer', 'Taymer va VIP'], ['lock', 'Kiosk qulfi'], ['power', 'Wake-on-LAN']],
+             ru: [['timer', 'Таймер и VIP'], ['lock', 'Киоск'], ['power', 'Wake-on-LAN']] },
+    stage: () => {
+      const free = { en: 'Free — ask the admin', uz: "Bo'sh — adminga murojaat", ru: 'Свободен — обратитесь к админу' }[L];
+      return `
+      <div class="shot desk" style="left:662px;top:76px;width:800px;height:508px">
+        <div class="bar"><i></i><i></i><i></i><span>Game Club Management — admin</span></div>
+        <img src="${GC}panel-${L}.webp" alt=""></div>
+      <div class="lan" style="left:776px;top:584px;height:102px;border-left-width:3px"></div>
+      <div class="lan" style="left:776px;top:684px;width:110px;border-top-width:3px"></div>
+      <div class="lan-label" style="left:740px;top:620px">LAN</div>
+      <div class="kiosk" style="left:884px;top:598px;width:340px;height:176px;z-index:6">
+        ${svg('lock', 'class="k-lock"')}
+        <div class="k-no">PC-04</div>
+        <div class="k-t">${free}</div>
+      </div>`;
+    },
+  },
+  dq: {
+    brand: `<span class="wordmark">DAK Quiz</span>`,
+    kicker: { en: 'State exam prep · Horticulture', uz: 'Davlat imtihoni · Mevachilik', ru: 'Госэкзамен · Плодоводство' },
+    h1: { en: '1,077 exam questions. <em>Practice, then test.</em>', uz: '1 077 ta savol. <em>Mashq qiling, keyin test.</em>', ru: '1 077 вопросов. <em>Тренировка и тест.</em>' },
+    chips: { en: [['layers', '4 subjects'], ['checks', '50-question test'], ['timer', '30 min']],
+             uz: [['layers', '4 ta fan'], ['checks', '50 savollik test'], ['timer', '30 daqiqa']],
+             ru: [['layers', '4 предмета'], ['checks', 'Тест: 50 вопросов'], ['timer', '30 минут']] },
+    stage: () => `
+      <div class="shot phone" style="left:650px;top:178px;width:250px;height:541px;transform:rotate(-7deg)">
+        <img src="${DAK}dak-m-practice.png" alt=""></div>
+      <div class="shot phone" style="left:1030px;top:178px;width:250px;height:541px;transform:rotate(7deg)">
+        <img src="${DAK}dak-m-test.png" alt=""></div>
+      <div class="shot phone" style="left:832px;top:128px;width:270px;height:585px;z-index:4">
+        <img src="${DAK}dak-m-result.png" alt=""></div>`,
+  },
+  hb: {
+    brand: `<img class="logo" src="${HB}icon-512.png" alt="">Hisobim`,
+    kicker: { en: 'For shop owners · Android app', uz: "Do'kon egalari uchun · Android", ru: 'Для владельцев магазинов · Android' },
+    h1: { en: "The shop's debt book, <em>now on your phone.</em>", uz: "Do'kon qarz daftari — <em>endi telefoningizda.</em>", ru: 'Долговая тетрадь — <em>теперь в телефоне.</em>' },
+    chips: { en: [['users', 'Customers'], ['swap', 'Debts & payments'], ['cloud', 'Cloud sync']],
+             uz: [['users', 'Mijozlar'], ['swap', "Qarz va to'lov"], ['cloud', 'Bulutda saqlanadi']],
+             ru: [['users', 'Клиенты'], ['swap', 'Долги и платежи'], ['cloud', 'В облаке']] },
+    stage: () => {
+      const debt = { en: ['+480 000 UZS', 'new debt'], uz: ["+480 000 so'm", 'yangi qarz'], ru: ['+480 000 сум', 'новый долг'] }[L];
+      const paid = { en: ['Paid', '150 000 UZS'], uz: ["To'landi", "150 000 so'm"], ru: ['Оплачено', '150 000 сум'] }[L];
+      return `
+      <div class="shot phone" style="left:700px;top:138px;width:272px;height:537px;transform:rotate(-5deg)">
+        <img src="${HB}screenshots/hisobim-2.png" alt=""></div>
+      <div class="shot phone" style="left:968px;top:196px;width:272px;height:537px;transform:rotate(5deg)">
+        <img src="${HB}screenshots/hisobim-3.png" alt=""></div>
+      <div class="pill" style="left:610px;top:520px">
+        <span class="ic" style="background:rgba(229,72,77,.18);color:#ff6b70">${svg('plus')}</span>
+        <span style="color:#ff7a7e">${debt[0]}<small style="color:#eef2ff">${debt[1]}</small></span></div>
+      <div class="pill" style="left:1010px;top:96px">
+        <span class="ic" style="background:rgba(48,196,120,.18);color:#41d18a">${svg('check')}</span>
+        <span>${paid[0]}<small>${paid[1]}</small></span></div>`;
+    },
+  },
+};
+
+const d = T[P];
+document.getElementById('root').innerHTML = `
+  <div class="cover ${P}">
+    <div class="copy">
+      <div class="brand">${d.brand}</div>
+      <div class="kicker">${d.kicker[L]}</div>
+      <h1>${d.h1[L]}</h1>
+    </div>
+    ${chips(d.chips[L])}
+    <div class="stage">${d.stage()}</div>
+  </div>`;
+
+// render.cjs shu bayroqni kutadi: shriftlar va rasmlar to'liq yuklangach
+Promise.all([document.fonts.ready, ...[...document.images].map(i => i.decode().catch(() => {}))])
+  .then(() => { document.body.dataset.ready = '1'; });
+</script>
+</body>
+</html>
