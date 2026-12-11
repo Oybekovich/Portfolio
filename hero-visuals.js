@@ -225,7 +225,7 @@
         let yaw = 0, pitch = 0.05, tiltX = 0, tiltY = 0;
         let still = false;
         let prevTint = null, palNew = null, palOld = null, sprNew = null, sprOld = null;
-        let hole = 0, hx = 0, hy = 0, tintNew = [255, 255, 255]; // qora tuynuk kuchi va joyi
+        let hole = 0, hx = 0, hy = 0; // qora tuynuk kuchi va joyi
 
         const loop = makeLoop(frame, 30);
 
@@ -333,8 +333,7 @@
         }
 
         function paint() {
-            tintNew = colorOf(SCENES[si].tint);
-            palNew = ramp(tintNew);
+            palNew = ramp(colorOf(SCENES[si].tint));
             palOld = prevTint ? ramp(colorOf(prevTint)) : palNew;
             sprNew = sprites(palNew);
             sprOld = palOld === palNew ? sprNew : sprites(palOld);
@@ -515,26 +514,6 @@
             });
         }
 
-        // Tuynuk atrofida brend rangidagi xira nur halqasi, ichi qorong'i
-        function drawHoleGlow(rin, h) {
-            const dark = isDark();
-            const g = ctx.createRadialGradient(hx, hy, rin * 0.55, hx, hy, rin * 2.2);
-            const c = tintNew;
-            g.addColorStop(0, rgba(c, 0));
-            g.addColorStop(0.27, rgba(c, (dark ? 0.2 : 0.14) * h));
-            g.addColorStop(0.42, rgba(c, (dark ? 0.08 : 0.06) * h));
-            g.addColorStop(1, rgba(c, 0));
-            ctx.fillStyle = g;
-            ctx.beginPath();
-            ctx.arc(hx, hy, rin * 2.2, 0, 7);
-            ctx.fill();
-            ctx.strokeStyle = rgba(c, (dark ? 0.35 : 0.3) * h);
-            ctx.lineWidth = 1;
-            ctx.beginPath();
-            ctx.arc(hx, hy, rin * 0.92, 0, 7);
-            ctx.stroke();
-        }
-
         function render() {
             if (!palNew) paint();
             const [ca, sa, cp, sp] = rot();
@@ -550,13 +529,11 @@
             const cells = COLS * ROWS;
             // Butun shakl yuqoriga-pastga mayin suzadi
             const bob = still ? 0 : Math.sin(clock * 0.9) * S * 0.05;
-            // Qora tuynuk: kursor atrofidagi nuqtalar bo'shliq chetidagi yupqa halqaga siqiladi
-            // (yorug'lik egilgandek) va halqa atrofida aylanib turadi — ichkariga yaqin tezroq
+            // Qora tuynuk: kursor ostidagi nuqtalar chetga yoyiladi va bo'sh doira qoladi;
+            // ta'siri shu doiradan biroz nariga o'tmaydi
             const h = still ? 0 : hole;
             const m0 = Math.min(W, H);
-            const RIN = m0 * 0.12 * h, ROUT = m0 * 0.34, RO2 = ROUT * ROUT;
-            const SPIN = clock * 1.6;
-            if (h > 0.01) drawHoleGlow(RIN, h);
+            const RIN = m0 * 0.09 * h, ROUT = m0 * 0.16, RO2 = ROUT * ROUT;
             const rb = W < 420 ? 1.5 : 1.9;
             const sprN = sprNew, sprO = sprOld;
             // Logotip ustidan yaltiroq chiziq o'tib turadi
@@ -615,12 +592,10 @@
                 if (h > 0.01) {
                     const dx = scx - hx, dy = scy - hy, dd = dx * dx + dy * dy;
                     if (dd < RO2) {
-                        const d = Math.sqrt(dd) || 0.01, q = 1 - d / ROUT, q2 = q * q, q4 = q2 * q2;
-                        const sc = (d + RIN * q2) / d, a = h * (0.6 * q2 + SPIN * q4 * 0.35);
-                        const c = Math.cos(a), s = Math.sin(a);
-                        scx = hx + (dx * c - dy * s) * sc;
-                        scy = hy + (dx * s + dy * c) * sc;
-                        level = Math.min(9, level + ((q4 * 4 * h) | 0)); // halqaga yaqin nuqtalar yorqinroq
+                        const d = Math.sqrt(dd) || 0.01, q = 1 - d / ROUT;
+                        const sc = (d + RIN * q) / d; // markazdagi nuqta doira chetiga, chekkadagisi joyida
+                        scx = hx + dx * sc;
+                        scy = hy + dy * sc;
                     }
                 }
 
