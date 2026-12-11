@@ -9,7 +9,7 @@ Olimboyev A'lobek Oybekovichning shaxsiy portfolio sayti: loyihalar, sertifikatl
 | `index.html` | Asosiy sahifa (matnlar `data-en` / `data-uz` / `data-ru` atributlarida) |
 | `style.css` | Hamma uslublar |
 | `script.js` | Til, mavzu, menyu, animatsiyalar va aloqa formasi |
-| `hero-visuals.js` | About'ning o'ng tomonidagi vizual: texnologiya logotiplari (HTML5, CSS3, JS, Tailwind, Git, Supabase) zarrachalardan — logotip sochilib, zarrachalar keyingisiga yig'iladi. Logotip 3D burilib, suzib turadi; kursor — "qora tuynuk". Ikki uslub: ASCII (harflar) va Piksel (yumaloq nuruvchi nuqtalar); tanlagich vaqtinchalik — `?hero=ascii`, `?hero=pixel`. Logotiplar: Simple Icons (CC0) |
+| `hero-visuals.js` | About'ning o'ng tomonidagi vizual: texnologiya logotiplari (HTML5, CSS3, JS, Tailwind, Git, Supabase) yumaloq nuqtalardan — logotip 3D burilib, suzib turadi; almashganda sochilib, nuqtalar keyingisiga yig'iladi. Kursor — "qora tuynuk": nuqtalar chetga itarilib, prujinadek qaytadi; bosib turilsa tortadi, qo'yib yuborilsa sochadi. Logotiplar: Simple Icons (CC0) |
 | `api/contact.js` | Vercel serverless funksiyasi: aloqa formasidan kelgan xabarni Telegram botga yuboradi |
 | `cv.html`, `cv.pdf` | Rezyume |
 | `certs/` | Sertifikat rasmlari (WebP) |

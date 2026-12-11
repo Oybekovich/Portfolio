@@ -1546,7 +1546,7 @@ body:not(.dark) .stack-chip {
 /* ==========================================================================
    Hero vizuali — texnologiya logotiplari zarrachalardan (hero-visuals.js).
    Karta va fon yo'q: canvas to'g'ridan-to'g'ri sahifa fonida chiziladi.
-   Uslub tanlagichi (ASCII / Piksel) vaqtinchalik — egasi tanlagach olib tashlanadi.
+   Kursor maydon ustida yashirinadi — uning o'rnini nuqtalardagi bo'sh doira bildiradi.
    ========================================================================== */
 .hero-visual {
     width: 100%;
@@ -1560,74 +1560,6 @@ body:not(.dark) .stack-chip {
     width: 100%;
     height: 100%;
     display: block;
-}
-
-/* --- Tanlagich --- */
-.hv-switcher {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.6rem;
-    margin-top: 1.5rem;
-}
-
-.hv-switcher-label {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.7rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-}
-
-.hv-switcher-btns {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.3rem;
-    padding: 0.35rem;
-    border-radius: 1rem;
-    border: 1px solid var(--border-color);
-    background: var(--card-bg);
-}
-
-.hv-pick {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    padding: 0.5rem 0.8rem;
-    border: 0;
-    border-radius: 0.7rem;
-    background: transparent;
-    color: var(--text-muted);
-    font: inherit;
-    font-size: 0.8rem;
-    font-weight: 600;
-    line-height: 1;
-    cursor: pointer;
-    transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-.hv-pick b {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.75rem;
-    color: var(--accent);
-}
-
-.hv-pick:hover {
-    color: var(--text-color);
-    background: var(--card-hover);
-}
-
-.hv-pick:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-}
-
-.hv-pick[aria-pressed="true"] {
-    background: var(--accent);
-    color: #fff;
-}
-
-.hv-pick[aria-pressed="true"] b {
-    color: #fff;
+    cursor: none;
+    touch-action: pan-y;
 }

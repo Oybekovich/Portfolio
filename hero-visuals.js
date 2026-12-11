@@ -1,12 +1,13 @@
-// Hero vizuali: texnologiya logotiplari zarrachalardan (About bo'limining o'ng tomoni).
+// Hero vizuali: texnologiya logotiplari nuqtalardan (About bo'limining o'ng tomoni).
 //
-// Minglab nuqta logotip shaklida joylashadi: logotip kichik rastrga chiziladi va qirrasi biroz
-// bo'rtgan 3D plastinka qilinadi. Logotip 3D model kabi burilib, yuqoriga-pastga suzib turadi. Ikki uslub:
-//   ascii — to'r: har katakka eng oldidagi nuqta tushadi va harf bo'ladi (" .:-=+*#%@");
-//   pixel — siyrak yumaloq nuruvchi nuqtalar (yorug'lik nuqtaning rangini belgilaydi).
-// Logotiplar navbat bilan almashadi: eski logotip sochilib ketadi, bo'laklar havoda sekinlashadi
-// va keyingi logotipga yig'iladi. Kursor "qora tuynuk": atrofidagi nuqtalar halqaga siqiladi;
-// bosilsa nuqtalar sochiladi.
+// Logotip kichik rastrga chiziladi va qirrasi biroz bo'rtgan 3D plastinka qilinadi; undan bir necha
+// ming yumaloq nuqta olinadi. Logotip 3D model kabi burilib, yuqoriga-pastga suzib turadi, har nuqta
+// esa o'z joyi atrofida sekin "nafas oladi". Logotiplar navbat bilan almashadi: eskisi sochilib
+// ketadi, bo'laklar havoda sekinlashadi va keyingi logotipga yig'iladi.
+//
+// Qora tuynuk (kursor): yaqinidagi nuqtalar tezlik bilan chetga itariladi va prujinadek joyiga
+// qaytadi — kursor atrofida bo'sh doira ochiladi, nuqtalar uni suyuqlikdek aylanib o'tadi.
+// Tugma bosib turilsa nuqtalar kursorga tortiladi, qo'yib yuborilganda sochiladi.
 //
 // Logotiplar — Simple Icons (CC0).
 (() => {
@@ -17,8 +18,6 @@
     if (!canvas) return;
     const stage = canvas.parentElement;
 
-    const STYLES = ['ascii', 'pixel'];
-    const STORE_KEY = 'heroStyle';
     const reduceMq = window.matchMedia('(prefers-reduced-motion: reduce)');
     const isDark = () => document.body.classList.contains('dark');
 
@@ -196,46 +195,43 @@
 
     // ---------------------------------------------------------------- dvigatel
 
-    const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace';
-    const RAMP = ' .:-=+*#%@';
-    const DEBRIS = '.:-=+*#%'; // sochilgan bo'laklar shu belgilardan
-    const CHARS = Array.from({ length: 128 }, (_, k) => String.fromCharCode(k));
     const CAM = 4.5; // kamera masofasi (perspektiva)
     const LIGHT = norm3([-0.45, 0.6, 0.66]);
-    const HALF = norm3([LIGHT[0], LIGHT[1], LIGHT[2] + 1]);
-    const AMB = 0.5;
+    const AMB = 0.62;
+    const LEVELS = 8;
 
     function createEngine() {
         const ctx = canvas.getContext('2d');
-        const ptr = { x: 0, y: 0, active: false };
-        let style = 'ascii';
+        const ptr = { x: -1e4, y: -1e4, active: false, down: false };
+        let pop = null; // tugma qo'yib yuborilgan joy — shu yerdan nuqtalar sochiladi
 
-        // Zarrachalar. mode: 0 — logotipda (p* — logotip ichidagi joyi);
-        // 1 — sochilib uchmoqda, 2 — yangi logotipga qaytmoqda (w* — sahna fazosidagi joyi)
+        // mode: 0 — logotipda (p* — logotip ichidagi joyi);
+        // 1 — sochilib uchmoqda, 2 — yangi logotipga qaytmoqda (w* — sahna fazosidagi joyi).
+        // q* — ekrandagi siljish (piksel): qora tuynuk, nafas va bosish shu orqali
         let N = 0;
-        let px, py, pz, vx, vy, vz, ox, oy, wx, wy, wz, ux, uy, uz, home, sx, sy, mode, glyph;
+        let px, py, pz, wx, wy, wz, ux, uy, uz, vx, vy, vz, home, mode, qx, qy, qvx, qvy, rad, ph;
         let T = null;
         const cache = new Map();
-        // to'r
-        let W = 0, H = 0, dpr = 1, cw = 0, ch = 0, COLS = 0, ROWS = 0, gx0 = 0, gy0 = 0;
-        let S = 1, cx = 0, cy = 0, R0 = 1;
-        let lev, kind, zb, gch, cellX, cellY;
-        // holat
+        let W = 0, H = 0, dpr = 1, S = 1, cx = 0, cy = 0, R0 = 1;
         let si = 0, tau = 0, clock = 0, burstAt = 0;
-        let yaw = 0, pitch = 0.05, tiltX = 0, tiltY = 0;
+        let yaw = 0, pitch = 0.08;
         let still = false;
-        let prevTint = null, palNew = null, palOld = null, sprNew = null, sprOld = null;
-        let hole = 0, hx = 0, hy = 0; // qora tuynuk kuchi va joyi
+        let palNew = null, palOld = null, prevTint = null;
+        const paths = Array.from({ length: 2 * (LEVELS + 1) }, () => null);
 
-        const loop = makeLoop(frame, 30);
+        const loop = makeLoop(frame, 60);
 
         function alloc(n) {
             N = n;
             const F = () => new Float32Array(n);
-            px = F(); py = F(); pz = F(); vx = F(); vy = F(); vz = F(); ox = F(); oy = F();
-            wx = F(); wy = F(); wz = F(); ux = F(); uy = F(); uz = F(); home = F(); sx = F(); sy = F();
+            px = F(); py = F(); pz = F(); wx = F(); wy = F(); wz = F(); ux = F(); uy = F(); uz = F();
+            vx = F(); vy = F(); vz = F(); home = F(); qx = F(); qy = F(); qvx = F(); qvy = F();
+            rad = F(); ph = F();
             mode = new Uint8Array(n);
-            glyph = new Uint8Array(n);
+            for (let i = 0; i < n; i++) {
+                rad[i] = 0.55 + Math.random() * 1.05;
+                ph[i] = Math.random() * Math.PI * 2;
+            }
             T = null;
             cache.clear();
         }
@@ -245,25 +241,11 @@
             H = canvas.clientHeight;
             if (!W || !H) return false;
             dpr = canvas.width / W;
-            ch = W < 420 ? 9.5 : Math.min(12, Math.max(10, H / 44));
-            cw = ch * 0.6;
-            COLS = Math.floor(W / cw);
-            ROWS = Math.floor(H / ch);
-            gx0 = Math.floor((W - COLS * cw) / 2);
-            gy0 = Math.floor((H - ROWS * ch) / 2);
             S = Math.min(W, H) * 0.4;
             cx = W / 2;
             cy = H / 2;
             R0 = Math.min(W, H) / 2;
-            const cells = COLS * ROWS;
-            lev = new Uint8Array(cells); kind = new Uint8Array(cells); gch = new Uint8Array(cells);
-            zb = new Float32Array(cells);
-            cellX = new Float32Array(cells); cellY = new Float32Array(cells);
-            for (let c = 0; c < cells; c++) {
-                cellX[c] = gx0 + ((c % COLS) + 0.5) * cw;
-                cellY[c] = gy0 + (((c / COLS) | 0) + 0.5) * ch;
-            }
-            const n = W < 420 ? 4200 : 6400;
+            const n = W < 420 ? 1500 : 2600;
             if (n !== N) {
                 alloc(n);
                 intro();
@@ -303,8 +285,7 @@
         }
 
         function rot() {
-            const a = yaw + tiltY, p = pitch + tiltX;
-            return [Math.cos(a), Math.sin(a), Math.cos(p), Math.sin(p)];
+            return [Math.cos(yaw), Math.sin(yaw), Math.cos(pitch), Math.sin(pitch)];
         }
 
         // ---------------------------------------------------------- ranglar
@@ -315,19 +296,14 @@
             return !isDark() && lum > 0.55 ? mix(c, [0, 0, 0], 0.32) : c;
         }
 
-        // 9 daraja: xira → to'liq rang → yorqin (qorong'i mavzuda oqaradi, yorug'da to'qlashadi;
-        // piksellar katta yuza — ular yorug' mavzuda kamroq to'qlashadi)
+        // Yorug'lik darajalari: xira → to'liq rang (qorong'i mavzuda biroz oqaradi). Juda yorqin emas.
         function ramp(c) {
             const dark = isDark();
-            const dots = style === 'pixel';
-            const deep = dots ? 0.3 : 0.55;
-            // nuqtalar xiraroq: eng yorug'i ham to'liq oqarmaydi
-            const top = dots ? (dark ? 0.72 : 0.8) : 1, white = dots ? 0.18 : 0.7;
             const out = [''];
-            for (let l = 1; l <= 9; l++) {
-                const t = (l - 1) / 8;
-                if (t < 0.55) out.push(rgba(c, lerp(dark ? 0.16 : 0.25, top, t / 0.55)));
-                else out.push(rgba(dark ? mix(c, [255, 255, 255], ((t - 0.55) / 0.45) * white) : mix(c, [0, 0, 0], ((t - 0.55) / 0.45) * deep), top));
+            for (let l = 1; l <= LEVELS; l++) {
+                const t = (l - 1) / (LEVELS - 1);
+                const col = dark ? mix(c, [255, 255, 255], Math.max(0, t - 0.6) * 0.45) : mix(c, [0, 0, 0], Math.max(0, t - 0.6) * 0.5);
+                out.push(rgba(col, lerp(dark ? 0.35 : 0.4, dark ? 0.85 : 0.9, t)));
             }
             return out;
         }
@@ -335,8 +311,6 @@
         function paint() {
             palNew = ramp(colorOf(SCENES[si].tint));
             palOld = prevTint ? ramp(colorOf(prevTint)) : palNew;
-            sprNew = sprites(palNew);
-            sprOld = palOld === palNew ? sprNew : sprites(palOld);
         }
 
         // ---------------------------------------------------------- almashish
@@ -348,11 +322,11 @@
             for (let i = 0; i < N; i++) {
                 const j = i * STRIDE;
                 px[i] = T[j]; py[i] = T[j + 1]; pz[i] = T[j + 2];
-                vx[i] = vy[i] = vz[i] = ox[i] = oy[i] = 0;
+                vx[i] = vy[i] = vz[i] = qx[i] = qy[i] = qvx[i] = qvy[i] = 0;
                 mode[i] = 0;
             }
             yaw = 0;
-            pitch = 0.05;
+            pitch = 0.08;
             prevTint = null;
             paint();
         }
@@ -371,7 +345,6 @@
                 ux[i] = uy[i] = uz[i] = 0;
                 mode[i] = 1;
                 home[i] = clock + Math.random() * 0.7;
-                glyph[i] = DEBRIS.charCodeAt((Math.random() * DEBRIS.length) | 0);
             }
             prevTint = null;
             paint();
@@ -385,8 +358,8 @@
                 if (mode[i] === 0) {
                     const x = px[i], y = py[i], z = pz[i];
                     const x1 = x * ca + z * sa, z1 = -x * sa + z * ca;
-                    wx[i] = x1 + ox[i];
-                    wy[i] = y * cp - z1 * sp + oy[i];
+                    wx[i] = x1;
+                    wy[i] = y * cp - z1 * sp;
                     wz[i] = y * sp + z1 * cp;
                 }
                 const d = Math.min(1, Math.hypot(wx[i], wy[i]));
@@ -398,7 +371,6 @@
                 uz[i] = (Math.random() - 0.35) * 0.05;
                 mode[i] = 1;
                 home[i] = clock + 0.45 + Math.random() * 0.5;
-                glyph[i] = DEBRIS.charCodeAt((Math.random() * DEBRIS.length) | 0);
             }
             burstAt = clock;
             prevTint = SCENES[si].tint;
@@ -408,26 +380,16 @@
             paint();
         }
 
-        // ---------------------------------------------------------- fizika
-        function step(dt) {
-            const f = dt * 30; // 30 kadr/s ga nisbatan
-            const fr = Math.pow(0.8, f), K = 0.075 * f, decay = Math.pow(0.86, f);
+        // ---------------------------------------------------------- fizika (sahna fazosi)
+        function step(f) {
+            // f — 30 kadr/s ga nisbatan qadam
+            const fr = Math.pow(0.8, f), K = 0.075 * f;
             const drag = Math.pow(0.92, f), hfr = Math.pow(0.78, f), HK = 0.055 * f;
 
             // logotip 3D model kabi o'ng-chapga burilib turadi, biroz oldinga-orqaga egiladi
             const kr = 1 - Math.pow(0.9, f);
             yaw += (0.75 * Math.sin(clock * 0.42) - yaw) * kr;
             pitch += (0.08 + 0.14 * Math.sin(clock * 0.31 + 1) - pitch) * kr;
-            const tx = ptr.active ? (ptr.y / H - 0.5) * 0.2 : 0;
-            const tyy = ptr.active ? (ptr.x / W - 0.5) * 0.25 : 0;
-            // qora tuynuk kursorga ergashadi, kursor kelganda paydo bo'lib, ketganda yopiladi
-            if (hole < 0.02) { hx = ptr.x; hy = ptr.y; }
-            hole += ((ptr.active ? 1 : 0) - hole) * (1 - Math.pow(0.86, f));
-            const kh = 1 - Math.pow(0.55, f);
-            hx += (ptr.x - hx) * kh;
-            hy += (ptr.y - hy) * kh;
-            tiltX += (tx - tiltX) * 0.08 * f;
-            tiltY += (tyy - tiltY) * 0.08 * f;
             const [ca, sa, cp, sp] = rot();
 
             for (let i = 0; i < N; i++) {
@@ -440,8 +402,6 @@
                     px[i] += vx[i] * f;
                     py[i] += vy[i] * f;
                     pz[i] += vz[i] * f;
-                    ox[i] *= decay;
-                    oy[i] *= decay;
                     continue;
                 }
                 if (m === 1) {
@@ -469,175 +429,116 @@
                 if (near || clock > home[i] + 2.2) {
                     mode[i] = 0;
                     px[i] = x; py[i] = y; pz[i] = z;
-                    vx[i] = vy[i] = vz[i] = ox[i] = oy[i] = 0;
+                    vx[i] = vy[i] = vz[i] = 0;
                 }
             }
         }
 
-        // Bosilganda logotip nuqtalari sochiladi va yana joyiga qaytadi
-        function burst(bx, by) {
-            const R = Math.min(W, H) * 0.42;
-            for (let i = 0; i < N; i++) {
-                if (mode[i] !== 0) continue;
-                const dx = sx[i] - bx, dy = sy[i] - by;
-                const d = Math.hypot(dx, dy) || 1;
-                if (d > R) continue;
-                const k = (1 - d / R) * 0.9 + Math.random() * 0.15;
-                ox[i] += (dx / d) * k;
-                oy[i] -= (dy / d) * k;
-                vz[i] += (Math.random() - 0.5) * 0.15;
-            }
-        }
-
-        // ---------------------------------------------------------- chizish
-        // Nuqta uchun tayyor rasm: yumaloq o'zak va atrofida xira nur
-        const SPR = 32, CORE = 5;
-        function sprites(pal) {
-            const dark = isDark();
-            return pal.map((col, l) => {
-                if (!l) return null;
-                const c = document.createElement('canvas');
-                c.width = c.height = SPR;
-                const g = c.getContext('2d');
-                g.fillStyle = col;
-                for (let r = SPR / 2; r > CORE; r -= 1.5) {
-                    g.globalAlpha = dark ? 0.022 : 0.012;
-                    g.beginPath();
-                    g.arc(SPR / 2, SPR / 2, r, 0, 7);
-                    g.fill();
-                }
-                g.globalAlpha = 1;
-                g.beginPath();
-                g.arc(SPR / 2, SPR / 2, CORE, 0, 7);
-                g.fill();
-                return c;
-            });
-        }
-
-        function render() {
+        // ---------------------------------------------------------- chizish (+ qora tuynuk)
+        function render(g) {
+            // g — 60 kadr/s ga nisbatan qadam (0 — harakatsiz)
             if (!palNew) paint();
             const [ca, sa, cp, sp] = rot();
-            const dots = style === 'pixel';
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            ctx.clearRect(0, 0, W, H);
-            if (!dots) {
-                zb.fill(-1e9);
-                lev.fill(0);
-                kind.fill(0);
-                gch.fill(0);
-            }
-            const cells = COLS * ROWS;
-            // Butun shakl yuqoriga-pastga mayin suzadi
-            const bob = still ? 0 : Math.sin(clock * 0.9) * S * 0.05;
-            // Qora tuynuk: kursor ostidagi nuqtalar chetga yoyiladi va bo'sh doira qoladi;
-            // ta'siri shu doiradan biroz nariga o'tmaydi
-            const h = still ? 0 : hole;
+            const bob = still ? 0 : Math.sin(clock * 0.9) * S * 0.05; // butun shakl yuqoriga-pastga suzadi
             const m0 = Math.min(W, H);
-            const RIN = m0 * 0.09 * h, ROUT = m0 * 0.16, RO2 = ROUT * ROUT;
-            const rb = W < 420 ? 1.5 : 1.9;
-            const sprN = sprNew, sprO = sprOld;
-            // Logotip ustidan yaltiroq chiziq o'tib turadi
-            let gpos = 99;
-            if (!still && !dots && tau > 1.6) {
-                const g = ((tau - 1.6) % 3.4) / 1.1;
-                if (g < 1) gpos = -1.7 + g * 3.4;
-            }
+            const RC = m0 * 0.22; // qora tuynuk ta'sir radiusi
+            const PUSH = 9 * (m0 / 480), BURST = 22 * (m0 / 480), RB = m0 * 0.36;
+            const WOB = 2.4 * (m0 / 480); // nuqtaning o'z joyi atrofida tebranishi
+            const sgn = ptr.down ? -0.6 : 1; // bosib turilsa tortadi
+            const hot = g > 0 && ptr.active;
+            const spring = 0.058 * g, damp = Math.pow(0.86, g);
+            const fadeOld = 1 - 0.5 * Math.min(1, (clock - burstAt) / 0.9);
+            const sc = W < 420 ? 1.05 : 1.3;
+            const pv = pop;
+            pop = null;
+            for (let k = 0; k < paths.length; k++) paths[k] = null;
 
             for (let i = 0; i < N; i++) {
                 const m = mode[i];
-                let X, Y, Z, level, k = 0, gc = 0;
+                let X, Y, Z, level, kind = 0;
                 if (m === 0) {
                     const j = i * STRIDE;
                     const nx = T[j + 3], ny = T[j + 4], nz = T[j + 5];
                     const nx1 = nx * ca + nz * sa, nz1 = -nx * sa + nz * ca;
                     const ny1 = ny * cp - nz1 * sp, nz2 = ny * sp + nz1 * cp;
-                    if (nz2 < -0.2) { sx[i] = -1e4; continue; } // orqa tomon ko'rinmaydi
+                    if (nz2 < -0.2) continue; // orqa tomon ko'rinmaydi
                     const x = px[i], y = py[i], z = pz[i];
                     const x1 = x * ca + z * sa, z1 = -x * sa + z * ca;
-                    X = x1 + ox[i];
-                    Y = y * cp - z1 * sp + oy[i];
+                    X = x1;
+                    Y = y * cp - z1 * sp;
                     Z = y * sp + z1 * cp;
                     const dif = Math.max(0, nx1 * LIGHT[0] + ny1 * LIGHT[1] + nz2 * LIGHT[2]);
-                    let spec = Math.max(0, nx1 * HALF[0] + ny1 * HALF[1] + nz2 * HALF[2]);
-                    spec *= spec; spec *= spec; spec *= spec; spec *= spec; // ^16
-                    let L = (AMB + 0.72 * dif + 0.45 * spec) * T[j + 6] * (0.82 + 0.18 * Z);
-                    if (gpos < 99 && nz2 > 0.4) {
-                        const q = X * 0.7 - Y * 0.7 - gpos;
-                        L += 0.6 * Math.exp(-(q * q) / 0.03);
-                    }
-                    level = 1 + Math.min(8, Math.max(0, (L * 8.6) | 0));
+                    const L = (AMB + 0.6 * dif) * T[j + 6] * (0.85 + 0.15 * Z);
+                    level = 1 + Math.min(LEVELS - 1, Math.max(0, (L * LEVELS) | 0));
                 } else {
-                    if (i % (dots ? 5 : 3)) continue; // havodagi bo'laklarning bir qismi chiziladi — bulut yengil
                     X = wx[i]; Y = wy[i]; Z = wz[i];
-                    level = Math.max(3, Math.min(8, Math.round(6 + Z * 3)));
-                    // eski logotip bo'laklari uchib borgani sari xiralashadi
-                    if (m === 1) level = Math.max(2, Math.round(level * (1 - 0.5 * Math.min(1, (clock - burstAt) / 0.9))));
-                    k = m === 1 ? 1 : 0;
-                    gc = glyph[i];
+                    level = Math.max(2, Math.min(LEVELS - 1, Math.round(5 + Z * 3)));
+                    if (m === 1) { level = Math.max(1, Math.round(level * fadeOld)); kind = 1; }
                 }
 
                 const pf = CAM / (CAM - Z);
-                let scx = cx + X * S * pf;
-                let scy = cy - Y * S * pf + bob;
-                if (m === 0) {
-                    sx[i] = scx;
-                    sy[i] = scy;
-                    if (dots && i % 5) continue; // nuqtalar siyrak bo'lsin
-                } else {
+                const bx = cx + X * S * pf;
+                const by = cy - Y * S * pf + bob;
+
+                if (g > 0) {
+                    // ekrandagi siljish: nafas (o'z joyi atrofida), prujina, qora tuynuk, bosish
+                    const tx = WOB * Math.sin(1.2 * clock + ph[i]);
+                    const ty = WOB * 0.7 * Math.cos(0.9 * clock + ph[i] * 1.7);
+                    let vxx = qvx[i] + (tx - qx[i]) * spring;
+                    let vyy = qvy[i] + (ty - qy[i]) * spring;
+                    if (hot) {
+                        const dx = bx + qx[i] - ptr.x, dy = by + qy[i] - ptr.y;
+                        const dd = dx * dx + dy * dy;
+                        if (dd < RC * RC && dd > 0.25) {
+                            const d = Math.sqrt(dd), e = Math.pow((RC - d) / RC, 1.6) * PUSH * sgn * g;
+                            vxx += (dx / d) * e;
+                            vyy += (dy / d) * e;
+                        }
+                    }
+                    if (pv) {
+                        const dx = bx + qx[i] - pv.x, dy = by + qy[i] - pv.y;
+                        const dd = dx * dx + dy * dy;
+                        if (dd < RB * RB && dd > 0.25) {
+                            const d = Math.sqrt(dd), e = Math.pow((RB - d) / RB, 1.2) * BURST;
+                            vxx += (dx / d) * e;
+                            vyy += (dy / d) * e;
+                        }
+                    }
+                    vxx *= damp;
+                    vyy *= damp;
+                    qvx[i] = vxx;
+                    qvy[i] = vyy;
+                    qx[i] += vxx * g;
+                    qy[i] += vyy * g;
+                    // tez harakatlanayotgan nuqta biroz yorqinroq
+                    const spd = Math.abs(vxx) + Math.abs(vyy);
+                    if (spd > 1.5) level = Math.min(LEVELS, level + (spd > 5 ? 2 : 1));
+                }
+                const X2 = bx + qx[i], Y2 = by + qy[i];
+
+                if (m !== 0) {
                     // maydon chetiga yaqinlashgan bo'laklar so'nadi — chegara ko'rinmaydi
-                    const fade = (R0 - Math.hypot(scx - cx, scy - cy)) / (R0 * 0.35);
+                    const fade = (R0 - Math.hypot(X2 - cx, Y2 - cy)) / (R0 * 0.35);
                     if (fade <= 0) continue;
                     if (fade < 1) level = Math.max(1, Math.round(level * fade));
                 }
-                if (h > 0.01) {
-                    const dx = scx - hx, dy = scy - hy, dd = dx * dx + dy * dy;
-                    if (dd < RO2) {
-                        const d = Math.sqrt(dd) || 0.01, q = 1 - d / ROUT;
-                        const sc = (d + RIN * q) / d; // markazdagi nuqta doira chetiga, chekkadagisi joyida
-                        scx = hx + dx * sc;
-                        scy = hy + dy * sc;
-                    }
-                }
-
-                if (dots) {
-                    const sz = rb * (0.7 + 0.07 * level) * pf * (SPR / CORE);
-                    ctx.drawImage((k ? sprO : sprN)[level], scx - sz / 2, scy - sz / 2, sz, sz);
-                    continue;
-                }
-                if (scx < gx0 || scy < gy0) continue;
-                const col = ((scx - gx0) / cw) | 0, row = ((scy - gy0) / ch) | 0;
-                if (col >= COLS || row >= ROWS) continue;
-                const c = col + row * COLS;
-                if (Z <= zb[c]) continue; // shu katakda oldinroq nuqta bor
-                zb[c] = Z;
-                lev[c] = level;
-                kind[c] = k;
-                gch[c] = gc;
-            }
-            if (dots) return;
-
-            // Nuqta tushmay qolgan yakka katakni to'ldirish: faqat to'rt tomoni ham band bo'lsa —
-            // logotipdagi ingichka teshiklar (masalan JS harflari) ochiq qoladi
-            for (let r = 1; r < ROWS - 1; r++) {
-                for (let c = 1; c < COLS - 1; c++) {
-                    const i = r * COLS + c;
-                    if (lev[i] || !lev[i - 1] || !lev[i + 1] || !lev[i - COLS] || !lev[i + COLS]) continue;
-                    if (gch[i - 1] || gch[i + 1] || gch[i - COLS] || gch[i + COLS]) continue;
-                    lev[i] = (lev[i - 1] + lev[i + 1] + lev[i - COLS] + lev[i + COLS]) >> 2;
-                }
+                const r = rad[i] * pf * sc;
+                const k = kind * (LEVELS + 1) + level;
+                let p = paths[k];
+                if (!p) p = paths[k] = new Path2D();
+                p.moveTo(X2 + r, Y2);
+                p.arc(X2, Y2, r, 0, 6.2832);
             }
 
-            const pals = [palNew, palOld];
-            ctx.font = `700 ${ch.toFixed(1)}px ${MONO}`;
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            for (let kk = 0; kk < 2; kk++) {
-                for (let l = 1; l <= 9; l++) {
-                    ctx.fillStyle = pals[kk][l];
-                    const chr = RAMP[l];
-                    for (let c = 0; c < cells; c++) {
-                        if (lev[c] === l && kind[c] === kk) ctx.fillText(gch[c] ? CHARS[gch[c]] : chr, cellX[c], cellY[c]);
-                    }
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.clearRect(0, 0, W, H);
+            for (let kind = 1; kind >= 0; kind--) {
+                const pal = kind ? palOld : palNew;
+                for (let l = 1; l <= LEVELS; l++) {
+                    const p = paths[kind * (LEVELS + 1) + l];
+                    if (!p) continue;
+                    ctx.fillStyle = pal[l];
+                    ctx.fill(p);
                 }
             }
         }
@@ -647,8 +548,8 @@
             clock += dt;
             tau += dt;
             if (tau >= DUR) next();
-            step(dt);
-            render();
+            step(dt * 30);
+            render(dt * 60);
         }
 
         // ---------------------------------------------------------- tashqi boshqaruv
@@ -657,29 +558,36 @@
             const k = r.width ? W / r.width : 1;
             return [(e.clientX - r.left) * k, (e.clientY - r.top) * k];
         }
+        function leave() {
+            ptr.active = false;
+            ptr.down = false;
+        }
         stage.addEventListener('pointermove', (e) => {
             [ptr.x, ptr.y] = localPoint(e);
             ptr.active = true;
         });
-        stage.addEventListener('pointerleave', () => { ptr.active = false; });
-        stage.addEventListener('pointercancel', () => { ptr.active = false; });
         stage.addEventListener('pointerdown', (e) => {
-            if (!still && N) burst(...localPoint(e));
+            [ptr.x, ptr.y] = localPoint(e);
+            ptr.active = true;
+            ptr.down = true;
         });
+        stage.addEventListener('pointerup', (e) => {
+            if (!ptr.down) return;
+            ptr.down = false;
+            const [x, y] = localPoint(e);
+            pop = { x, y };
+            if (e.pointerType !== 'mouse') ptr.active = false; // barmoq ko'tarildi
+        });
+        stage.addEventListener('pointerleave', leave);
+        stage.addEventListener('pointercancel', leave);
 
         new ResizeObserver(() => {
             if (!stage.clientWidth) return;
             if (!fitCanvas(canvas) && N) return;
-            if (layout() && !loop.running) render();
+            if (layout() && !loop.running) render(0);
         }).observe(stage);
 
         return {
-            setStyle(s) {
-                style = s;
-                if (!N) return;
-                paint();
-                if (layout() && !loop.running) render();
-            },
             start(s) {
                 const wasStill = still;
                 still = s;
@@ -688,7 +596,7 @@
                 if (still) {
                     loop.stop();
                     if (!wasStill || mode.some((m) => m !== 0)) snap(si);
-                    render();
+                    render(0);
                     return;
                 }
                 loop.start();
@@ -698,12 +606,12 @@
             advance() {
                 if (!N || !still) return;
                 snap((si + 1) % SCENES.length);
-                render();
+                render(0);
             },
             theme() {
                 if (!N) return;
                 paint();
-                if (!loop.running) render();
+                if (!loop.running) render(0);
             },
         };
     }
@@ -711,7 +619,6 @@
     // ---------------------------------------------------------------- boshqaruv
 
     const engine = createEngine();
-    const buttons = root.querySelectorAll('.hv-pick');
     let inView = true;
     let stillTimer = 0;
 
@@ -725,31 +632,6 @@
         engine.start(reduceMq.matches);
         if (reduceMq.matches) stillTimer = setInterval(() => engine.advance(), DUR * 1000);
     }
-
-    function select(name, remember) {
-        if (!STYLES.includes(name)) name = STYLES[0];
-        root.dataset.style = name;
-        buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pick === name)));
-        if (remember) {
-            try { localStorage.setItem(STORE_KEY, name); } catch { /* maxfiy rejim */ }
-        }
-        engine.setStyle(name);
-    }
-
-    buttons.forEach((b) => b.addEventListener('click', () => {
-        select(b.dataset.pick, true);
-        // Manzil ?hero=ascii yoki ?hero=pixel bo'ladi: havolani yuborish mumkin
-        const url = new URL(location.href);
-        url.searchParams.set('hero', root.dataset.style);
-        history.replaceState(history.state, '', url);
-    }));
-
-    // ?hero=pixel (yoki ?hero=2) — havola orqali ham ochiladi
-    let wanted = new URLSearchParams(location.search).get('hero');
-    if (wanted === '1' || wanted === '2') wanted = STYLES[Number(wanted) - 1];
-    let saved = null;
-    try { saved = localStorage.getItem(STORE_KEY); } catch { /* maxfiy rejim */ }
-    select(STYLES.includes(wanted) ? wanted : saved, false);
     requestAnimationFrame(run);
 
     new IntersectionObserver((entries) => {
