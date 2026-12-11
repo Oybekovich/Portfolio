@@ -34,9 +34,9 @@
     <meta property="og:url" content="https://oybekovic.uz/" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg?v=3" />
     <link rel="shortcut icon" type="image/svg+xml" href="favicon.svg?v=3" />
-    <link rel="stylesheet" href="style.css?v=20261211" />
-    <script src="script.js?v=20261211" defer></script>
-    <script src="hero-visuals.js?v=20261211" defer></script>
+    <link rel="stylesheet" href="style.css?v=20261212" />
+    <script src="script.js?v=20261212" defer></script>
+    <script src="hero-visuals.js?v=20261212" defer></script>
   </head>
 
   <body class="dark" id="body">
@@ -235,78 +235,24 @@
             </div>
           </div>
 
-          <div class="hero-visual" id="hero-visual" data-variant="geometry">
+          <div class="hero-visual" id="hero-visual" data-style="ascii">
+            <!-- Texnologiya logotiplari zarrachalardan: logotip sochilib, zarrachalar keyingisiga yig'iladi (hero-visuals.js) -->
             <div class="hero-image-wrapper">
-              <div class="hero-glow"></div>
-
-              <div class="hero-tilt-wrapper hv-classic" data-hero="classic">
-                <!-- Cybernetic Laser Border (Idea 4) -->
-                <div class="laser-border"></div>
-
-                <div class="hero-image-box">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide lucide-code-2 hero-bg-icon"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg>
-                  <div class="hero-status-card">
-                    <div class="status-header">
-                      <span class="status-label">STATUS</span>
-                      <div class="status-dot"></div>
-                    </div>
-                    <p
-                      class="status-text lang-text"
-                      data-en="Student at Al-Xorazmiy Vorislari Project"
-                      data-uz="Al-Xorazmiy Vorislari loyihasi talabasi"
-                      data-ru="Студент проекта Al-Xorazmiy Vorislari"
-                    >
-                      Student at Al-Xorazmiy Vorislari Project
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <!-- ASCII zarracha dvigateli: nuqtalar shakldan shaklga oqadi (hero-visuals.js) -->
-              <div class="hv-stage hv-morph">
-                <canvas class="hv-canvas" aria-hidden="true"></canvas>
-                <div class="hv-m-top">
-                  <span class="hv-m-idx">01 / 05</span>
-                  <span
-                    class="hv-m-hint hv-m-hint-mouse lang-text"
-                    data-en="Move the cursor · click to scatter"
-                    data-uz="Kursorni yurgizing · bosib tarqating"
-                    data-ru="Ведите курсором · клик — разлёт"
-                    >Move the cursor · click to scatter</span
-                  >
-                  <span
-                    class="hv-m-hint hv-m-hint-touch lang-text"
-                    data-en="Tap to scatter"
-                    data-uz="Bosib tarqating"
-                    data-ru="Коснитесь — разлёт"
-                    >Tap to scatter</span
-                  >
-                </div>
-                <div class="hv-m-cap">
-                  <p class="hv-m-title"></p>
-                  <p class="hv-m-sub"></p>
-                </div>
-                <div class="hv-m-bar"></div>
-              </div>
+              <canvas class="hv-canvas" aria-hidden="true"></canvas>
             </div>
 
-            <!-- Vaqtinchalik: variant tanlash (tanlangandan keyin olib tashlanadi) -->
-            <div class="hv-switcher" role="group" aria-label="Hero visual">
+            <!-- Vaqtinchalik: uslub tanlash (tanlangandan keyin olib tashlanadi) -->
+            <div class="hv-switcher" role="group" aria-label="Hero style">
               <span
                 class="hv-switcher-label lang-text"
-                data-en="Choose a visual"
-                data-uz="Vizualni tanlang"
-                data-ru="Выберите визуал"
-                >Choose a visual</span
+                data-en="Choose a style"
+                data-uz="Uslubni tanlang"
+                data-ru="Выберите стиль"
+                >Choose a style</span
               >
               <div class="hv-switcher-btns">
-                <button type="button" class="hv-pick" data-pick="geometry" aria-pressed="false"><b>1</b><span class="lang-text" data-en="Geometry" data-uz="Geometriya" data-ru="Геометрия">Geometry</span></button>
-                <button type="button" class="hv-pick" data-pick="story" aria-pressed="false"><b>2</b><span class="lang-text" data-en="Story" data-uz="Hikoya" data-ru="История">Story</span></button>
-                <button type="button" class="hv-pick" data-pick="hello" aria-pressed="false"><b>3</b><span class="lang-text" data-en="Hello" data-uz="Salom" data-ru="Привет">Hello</span></button>
-                <button type="button" class="hv-pick" data-pick="globe" aria-pressed="false"><b>4</b><span class="lang-text" data-en="Globe" data-uz="Globus" data-ru="Глобус">Globe</span></button>
-                <button type="button" class="hv-pick" data-pick="stack" aria-pressed="false"><b>5</b><span class="lang-text" data-en="Stack" data-uz="Stack" data-ru="Стек">Stack</span></button>
-                <button type="button" class="hv-pick" data-pick="showreel" aria-pressed="false"><b>6</b><span class="lang-text" data-en="Mix" data-uz="Aralash" data-ru="Микс">Mix</span></button>
-                <button type="button" class="hv-pick" data-pick="classic" aria-pressed="false"><b>0</b><span class="lang-text" data-en="Current" data-uz="Hozirgi" data-ru="Текущий">Current</span></button>
+                <button type="button" class="hv-pick" data-pick="ascii" aria-pressed="true"><b>1</b><span>ASCII</span></button>
+                <button type="button" class="hv-pick" data-pick="pixel" aria-pressed="false"><b>2</b><span class="lang-text" data-en="Pixel" data-uz="Piksel" data-ru="Пиксели">Pixel</span></button>
               </div>
             </div>
           </div>
