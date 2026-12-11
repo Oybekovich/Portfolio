@@ -225,7 +225,7 @@
         let yaw = 0, pitch = 0.05, tiltX = 0, tiltY = 0;
         let still = false;
         let prevTint = null, palNew = null, palOld = null, sprNew = null, sprOld = null;
-        let hole = 0, hx = 0, hy = 0; // qora tuynuk kuchi va joyi
+        let hole = 0, hx = 0, hy = 0, tintNew = [255, 255, 255]; // qora tuynuk kuchi va joyi
 
         const loop = makeLoop(frame, 30);
 
@@ -319,18 +319,22 @@
         // piksellar katta yuza — ular yorug' mavzuda kamroq to'qlashadi)
         function ramp(c) {
             const dark = isDark();
-            const deep = style === 'pixel' ? 0.3 : 0.55;
+            const dots = style === 'pixel';
+            const deep = dots ? 0.3 : 0.55;
+            // nuqtalar xiraroq: eng yorug'i ham to'liq oqarmaydi
+            const top = dots ? (dark ? 0.72 : 0.8) : 1, white = dots ? 0.18 : 0.7;
             const out = [''];
             for (let l = 1; l <= 9; l++) {
                 const t = (l - 1) / 8;
-                if (t < 0.55) out.push(rgba(c, lerp(dark ? 0.22 : 0.3, 1, t / 0.55)));
-                else out.push(rgba(dark ? mix(c, [255, 255, 255], ((t - 0.55) / 0.45) * 0.7) : mix(c, [0, 0, 0], ((t - 0.55) / 0.45) * deep)));
+                if (t < 0.55) out.push(rgba(c, lerp(dark ? 0.16 : 0.25, top, t / 0.55)));
+                else out.push(rgba(dark ? mix(c, [255, 255, 255], ((t - 0.55) / 0.45) * white) : mix(c, [0, 0, 0], ((t - 0.55) / 0.45) * deep), top));
             }
             return out;
         }
 
         function paint() {
-            palNew = ramp(colorOf(SCENES[si].tint));
+            tintNew = colorOf(SCENES[si].tint);
+            palNew = ramp(tintNew);
             palOld = prevTint ? ramp(colorOf(prevTint)) : palNew;
             sprNew = sprites(palNew);
             sprOld = palOld === palNew ? sprNew : sprites(palOld);
@@ -498,7 +502,7 @@
                 const g = c.getContext('2d');
                 g.fillStyle = col;
                 for (let r = SPR / 2; r > CORE; r -= 1.5) {
-                    g.globalAlpha = dark ? 0.05 : 0.025;
+                    g.globalAlpha = dark ? 0.022 : 0.012;
                     g.beginPath();
                     g.arc(SPR / 2, SPR / 2, r, 0, 7);
                     g.fill();
@@ -509,6 +513,26 @@
                 g.fill();
                 return c;
             });
+        }
+
+        // Tuynuk atrofida brend rangidagi xira nur halqasi, ichi qorong'i
+        function drawHoleGlow(rin, h) {
+            const dark = isDark();
+            const g = ctx.createRadialGradient(hx, hy, rin * 0.55, hx, hy, rin * 2.2);
+            const c = tintNew;
+            g.addColorStop(0, rgba(c, 0));
+            g.addColorStop(0.27, rgba(c, (dark ? 0.2 : 0.14) * h));
+            g.addColorStop(0.42, rgba(c, (dark ? 0.08 : 0.06) * h));
+            g.addColorStop(1, rgba(c, 0));
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(hx, hy, rin * 2.2, 0, 7);
+            ctx.fill();
+            ctx.strokeStyle = rgba(c, (dark ? 0.35 : 0.3) * h);
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.arc(hx, hy, rin * 0.92, 0, 7);
+            ctx.stroke();
         }
 
         function render() {
@@ -526,15 +550,18 @@
             const cells = COLS * ROWS;
             // Butun shakl yuqoriga-pastga mayin suzadi
             const bob = still ? 0 : Math.sin(clock * 0.9) * S * 0.05;
-            // Qora tuynuk: kursor atrofidagi nuqtalar halqaga siqiladi va biroz buraladi
+            // Qora tuynuk: kursor atrofidagi nuqtalar bo'shliq chetidagi yupqa halqaga siqiladi
+            // (yorug'lik egilgandek) va halqa atrofida aylanib turadi — ichkariga yaqin tezroq
             const h = still ? 0 : hole;
             const m0 = Math.min(W, H);
-            const RIN = m0 * 0.1 * h, ROUT = m0 * 0.3, RO2 = ROUT * ROUT, SWIRL = 0.5 * h;
+            const RIN = m0 * 0.12 * h, ROUT = m0 * 0.34, RO2 = ROUT * ROUT;
+            const SPIN = clock * 1.6;
+            if (h > 0.01) drawHoleGlow(RIN, h);
             const rb = W < 420 ? 1.5 : 1.9;
             const sprN = sprNew, sprO = sprOld;
             // Logotip ustidan yaltiroq chiziq o'tib turadi
             let gpos = 99;
-            if (!still && tau > 1.6) {
+            if (!still && !dots && tau > 1.6) {
                 const g = ((tau - 1.6) % 3.4) / 1.1;
                 if (g < 1) gpos = -1.7 + g * 3.4;
             }
@@ -588,12 +615,12 @@
                 if (h > 0.01) {
                     const dx = scx - hx, dy = scy - hy, dd = dx * dx + dy * dy;
                     if (dd < RO2) {
-                        const d = Math.sqrt(dd) || 0.01, q = 1 - d / ROUT, q2 = q * q;
-                        const sc = (d + RIN * q2) / d, a = SWIRL * q2;
+                        const d = Math.sqrt(dd) || 0.01, q = 1 - d / ROUT, q2 = q * q, q4 = q2 * q2;
+                        const sc = (d + RIN * q2) / d, a = h * (0.6 * q2 + SPIN * q4 * 0.35);
                         const c = Math.cos(a), s = Math.sin(a);
                         scx = hx + (dx * c - dy * s) * sc;
                         scy = hy + (dx * s + dy * c) * sc;
-                        level = Math.min(9, level + ((q * 3 * h) | 0)); // halqa yorqinroq
+                        level = Math.min(9, level + ((q4 * 4 * h) | 0)); // halqaga yaqin nuqtalar yorqinroq
                     }
                 }
 
