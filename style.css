@@ -544,148 +544,560 @@ body:not(.dark) .skill-bar-wrap {
     transition: width 1s ease-out;
 }
 
-/* Certificates */
-.certs-grid {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 1.5rem;
-}
-
-.certs-grid>.cert-card {
-    width: 100%;
-}
-
-@media(min-width: 768px) {
-    .certs-grid>.cert-card {
-        width: calc(50% - 0.75rem);
-    }
-}
-
-@media(min-width: 1024px) {
-    .certs-grid>.cert-card {
-        width: calc(33.333% - 1rem);
-    }
-}
-
-.cert-card {
-    padding: 1.25rem;
-    border-radius: 1rem;
-    border: 1px solid var(--border-color);
-    background-color: var(--card-bg);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
-    transition: var(--transition);
-    position: relative;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-}
-
-.cert-card:hover {
-    border-color: rgba(249, 115, 22, 0.5);
-    transform: translateY(-5px) scale(1.02);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-    z-index: 5;
-}
-
-.cert-bg-icon {
+/* Certificates — coverflow karusel (certs.js) */
+.sr-only {
     position: absolute;
-    top: 0;
-    right: 0;
-    padding: 1rem;
-    opacity: 0.1;
-    transition: opacity 0.3s;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
 }
 
-.cert-bg-icon i {
-    width: 4rem;
-    height: 4rem;
+.cf {
+    --card-w: min(480px, 78vw);
+    --step: calc(var(--card-w) * 0.6);
+    position: relative;
 }
 
-.cert-card:hover .cert-bg-icon {
-    opacity: 0.2;
-}
-
-.cert-content {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    z-index: 10;
-}
-
-.cert-header {
+.cf-viewport {
+    position: relative;
+    /* Yuqori/pastki zaxira: niqob (mask) kartalar soyasini kesib qo'ymasin */
+    height: calc(var(--card-w) * 0.7727 + 10rem);
+    margin-block: -3rem;
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    margin-bottom: 0.5rem;
+    justify-content: center;
+    /* Ekranning to'liq kengligi: yon kartalar konteyner chetida kesilmasin */
+    margin-inline: calc(50% - 50vw);
+    overflow-x: clip;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+    /* Faol karta ortidagi iliq nur */
+    background: radial-gradient(ellipse 34% 42% at 50% 50%, rgba(249, 115, 22, 0.16), transparent 70%);
 }
 
-.cert-icon {
-    padding: 0.5rem;
-    border-radius: 0.5rem;
-    background-color: rgba(249, 115, 22, 0.1);
-    color: var(--accent);
+.cf-stage {
+    --drag: 0;
+    position: relative;
+    width: var(--card-w);
+    aspect-ratio: 695 / 537;
+    perspective: 1400px;
+    transform-style: preserve-3d;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
 }
 
-.cert-icon i {
-    width: 1.25rem;
-    height: 1.25rem;
+.cf-card {
+    --d: 0;
+    --a: 0;
+    --x: calc(var(--d) + var(--drag));
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    border: 1px solid var(--border-color);
+    border-radius: 0.9rem;
+    overflow: hidden;
+    background: #fff;
+    cursor: pointer;
+    transform:
+        translateX(calc(var(--x) * var(--step)))
+        translateZ(calc(min(var(--a), 3) * -140px))
+        rotateY(calc(clamp(-1, var(--x), 1) * -40deg))
+        scale(calc(1 - min(var(--a), 3) * 0.08));
+    opacity: calc(1 - min(var(--a), 3) * 0.22);
+    filter: brightness(calc(1 - min(var(--a), 2) * 0.22));
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    transition:
+        transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.7s ease,
+        filter 0.7s ease,
+        box-shadow 0.4s ease,
+        border-color 0.4s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.cf-stage.is-dragging .cf-card {
+    transition: none;
+}
+
+.cf-card img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+}
+
+.cf-card.is-active {
+    border-color: rgba(249, 115, 22, 0.7);
+    box-shadow:
+        0 0 0 1px rgba(249, 115, 22, 0.35),
+        0 24px 60px rgba(0, 0, 0, 0.45),
+        0 0 60px rgba(249, 115, 22, 0.18);
+    cursor: zoom-in;
+}
+
+.cf-card.is-hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.cf-card:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 4px;
+}
+
+/* Faol kartadagi "kattalashtirish" belgisi */
+.cf-zoom {
+    position: absolute;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    color: #fff;
+    background: rgba(10, 10, 10, 0.65);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    opacity: 0;
+    transform: scale(0.8);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.cf-card.is-active .cf-zoom {
+    opacity: 0.85;
+    transform: scale(1);
+}
+
+.cf-card.is-active:hover .cf-zoom {
+    opacity: 1;
+    background: var(--accent);
+}
+
+/* Strelkalar */
+.cf-arrow {
+    position: absolute;
+    top: 50%;
+    z-index: 30;
+    display: grid;
+    place-items: center;
+    width: 2.9rem;
+    height: 2.9rem;
+    border-radius: 50%;
+    border: 1px solid var(--border-color);
+    color: var(--text-color);
+    background: var(--card-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    cursor: pointer;
+    transform: translateY(-50%);
+    transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+}
+
+.cf-arrow:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+}
+
+.cf-arrow:active {
+    transform: translateY(-50%) scale(0.92);
+}
+
+.cf-arrow:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+}
+
+.cf-prev { left: max(1rem, calc(50vw - 640px + 1.5rem)); }
+.cf-next { right: max(1rem, calc(50vw - 640px + 1.5rem)); }
+
+/* Pastki qism: ma'lumot + hisoblagich */
+.cf-bottom {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.25rem;
+    margin-top: 0.5rem;
+    text-align: center;
+}
+
+.cf-info {
+    min-height: 6.5rem;
+}
+
+.cf-info-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    animation: cf-info-in 0.5s ease both;
+}
+
+.cf-info-item[hidden] {
+    display: none;
+}
+
+@keyframes cf-info-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
 }
 
 .cert-issuer {
     font-size: 0.75rem;
-    font-family: monospace;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     color: var(--accent);
 }
 
-.cert-name {
-    font-size: 1rem;
+.cf-title {
+    font-size: 1.2rem;
     font-weight: 700;
-    margin-bottom: 1rem;
-    transition: color 0.3s;
+    line-height: 1.3;
+    max-width: 34rem;
 }
 
-.cert-card:hover .cert-name {
-    color: var(--accent);
-}
-
-.cert-link {
+.cf-link {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.45rem;
+    margin-top: 0.2rem;
     font-size: 0.875rem;
     font-weight: 600;
     color: var(--accent);
     text-decoration: none;
-    margin-top: auto;
 }
 
-.cert-link:hover {
+.cf-link:hover {
     text-decoration: underline;
 }
 
-.cert-link::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 1;
+.cf-meta {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
 }
 
-.cert-link i {
-    width: 1rem;
-    height: 1rem;
+.cf-count {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
 }
 
-.cert-preview {
+.cf-count-now {
+    color: var(--text-color);
+    font-weight: 700;
+}
+
+.cf-count-sep {
+    margin: 0 0.35rem;
+    opacity: 0.5;
+}
+
+.cf-progress {
+    width: 7rem;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--border-color);
+    overflow: hidden;
+}
+
+.cf-progress-bar {
+    display: block;
+    height: 100%;
     width: 100%;
-    height: auto;
-    border-radius: 0.5rem;
-    margin-bottom: 1rem;
-    object-fit: cover;
-    max-height: 160px;
-    border: 1px solid var(--border-color);
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
 }
+
+.cf-progress-bar.run {
+    animation: cf-progress linear forwards;
+}
+
+@keyframes cf-progress {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+}
+
+.cf-dots {
+    display: flex;
+    gap: 0.25rem;
+}
+
+.cf-dot {
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+}
+
+.cf-dot::before {
+    content: '';
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 999px;
+    background: var(--text-muted);
+    opacity: 0.45;
+    transition: width 0.35s ease, background-color 0.35s ease, opacity 0.35s ease;
+}
+
+.cf-dot:hover::before {
+    opacity: 0.9;
+}
+
+.cf-dot[aria-current="true"]::before {
+    width: 1.1rem;
+    background: var(--accent);
+    opacity: 1;
+}
+
+.cf-dot:focus-visible {
+    outline: 2px solid var(--accent);
+    border-radius: 6px;
+}
+
+.cf-noscript {
+    list-style: none;
+    display: grid;
+    gap: 0.5rem;
+}
+
+.cf-noscript a {
+    color: var(--accent);
+}
+
+@media (min-width: 768px) {
+    .cf-bottom {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: flex-end;
+        text-align: left;
+        padding: 0 1rem;
+    }
+
+    .cf-info-item {
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 767px) {
+    .cf {
+        --card-w: 74vw;
+        --step: calc(var(--card-w) * 0.5);
+    }
+
+    .cf-arrow {
+        width: 2.5rem;
+        height: 2.5rem;
+        top: auto;
+        bottom: 3rem;
+        transform: none;
+    }
+
+    .cf-arrow:active {
+        transform: scale(0.92);
+    }
+
+    .cf-prev { left: calc(50% - 3rem); }
+    .cf-next { right: calc(50% - 3rem); }
+
+    .cf-viewport {
+        -webkit-mask-image: none;
+        mask-image: none;
+        height: calc(var(--card-w) * 0.7727 + 11rem);
+        align-items: flex-start;
+        padding-top: 4rem;
+    }
+
+    .cf-title {
+        font-size: 1.05rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cf-card {
+        transition: opacity 0.3s ease;
+    }
+
+    .cf-info-item {
+        animation: none;
+    }
+}
+
+/* Lightbox */
+html.lb-open {
+    overflow: hidden;
+}
+
+.lb {
+    width: min(1040px, calc(100vw - 2rem));
+    max-width: none;
+    max-height: calc(100dvh - 2rem);
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--border-color);
+    border-radius: 1.25rem;
+    color: var(--text-color);
+    background: var(--bg-color);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+    overflow: hidden;
+}
+
+.lb[open] {
+    animation: lb-in 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lb::backdrop {
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+@keyframes lb-in {
+    from { opacity: 0; transform: translateY(16px) scale(0.97); }
+    to { opacity: 1; transform: none; }
+}
+
+.lb-inner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.25rem;
+}
+
+.lb-close {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    border: 1px solid var(--border-color);
+    color: var(--text-color);
+    background: var(--bg-color);
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.lb-close:hover {
+    background: var(--accent);
+    color: #fff;
+}
+
+.lb-figure {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    padding: 0 3.5rem;
+}
+
+.lb-img {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: calc(100dvh - 13rem);
+    border-radius: 0.6rem;
+    border: 1px solid var(--border-color);
+    background: #fff;
+}
+
+.lb-prev { left: 0; }
+.lb-next { right: 0; }
+
+.lb-caption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    padding: 0 0.25rem;
+}
+
+.lb-title {
+    margin-top: 0.25rem;
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.lb-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.lb-count {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.lb-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.6rem 1.1rem;
+    border-radius: 999px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #fff;
+    background: var(--accent);
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+}
+
+.lb-link:hover {
+    background: var(--accent-hover);
+}
+
+@media (max-width: 767px) {
+    .lb-inner {
+        padding: 3.5rem 0.75rem 1rem;
+    }
+
+    .lb-figure {
+        padding: 0;
+    }
+
+    .lb-figure .cf-arrow {
+        width: 2.2rem;
+        height: 2.2rem;
+        top: 50%;
+        bottom: auto;
+        transform: translateY(-50%);
+        background: rgba(10, 10, 10, 0.6);
+        border-color: rgba(255, 255, 255, 0.2);
+        color: #fff;
+    }
+
+    .lb-prev { left: 0.4rem; }
+    .lb-next { right: 0.4rem; }
+
+    .lb-caption {
+        padding-top: 0;
+    }
+
+    .lb-actions {
+        width: 100%;
+        justify-content: space-between;
+        flex-direction: row-reverse;
+    }
+}
+
 
 /* Projects */
 .projects-grid {

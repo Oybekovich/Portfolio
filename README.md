@@ -10,6 +10,7 @@ Olimboyev A'lobek Oybekovichning shaxsiy portfolio sayti: loyihalar, sertifikatl
 | `style.css` | Hamma uslublar |
 | `script.js` | Til, mavzu, menyu, animatsiyalar va aloqa formasi |
 | `hero-visuals.js` | About'ning o'ng tomonidagi vizual: texnologiya logotiplari (HTML5, CSS3, JS, Tailwind, Git, Supabase) yumaloq nuqtalardan — logotip 3D burilib, suzib turadi; almashganda sochilib, nuqtalar keyingisiga yig'iladi. Kursor — "qora tuynuk": nuqtalar chetga itarilib, prujinadek qaytadi; bosib turilsa tortadi, qo'yib yuborilsa sochadi. Logotiplar: Simple Icons (CC0) |
+| `certs.js` | Sertifikatlar karuseli (3D coverflow): ro'yxat (`CERTS`), avtomatik o'tish (5 s; sichqoncha ustida, klaviatura fokusida, bo'lim ekranda bo'lmaganda va lightbox ochiqligida pauza), strelkalar, nuqtalar, surish (swipe), ←/→ va kattalashtiruvchi lightbox |
 | `api/contact.js` | Vercel serverless funksiyasi: aloqa formasidan kelgan xabarni Telegram botga yuboradi |
 | `cv.html`, `cv.pdf` | Rezyume |
 | `certs/` | Sertifikat rasmlari (WebP) |
@@ -32,6 +33,22 @@ node tools/covers/render.cjs
 ```
 
 Bitta loyiha va til: `node tools/covers/render.cjs hb uz` (`zm` — Zone Manager, `gc` — Game Club, `dq` — DAK Quiz, `hb` — Hisobim). Ilova ekranlari loyihalarning jonli saytlaridan olinadi, shuning uchun internet kerak.
+
+## Yangi sertifikat qo'shish
+
+1. Rasmni `certs/` ga qo'ying: `cert-<nom>.webp` (eni ~700 px). Ixtiyoriy: kichik nusxasi `cert-<nom>-400.webp` (eni 400 px) — sahifa tezroq ochiladi.
+2. `certs.js` dagi `CERTS` ro'yxatiga bitta yozuv qo'shing (ro'yxatdagi tartib = saytdagi tartib):
+
+```js
+{
+    img: 'cert-<nom>', w: 695, h: 537, thumb: true, // thumb: -400 nusxa bo'lmasa false
+    title: 'Sertifikat nomi',
+    issuer: 'Tashkilot / Coursera',
+    url: 'https://www.coursera.org/account/accomplishments/certificate/...',
+},
+```
+
+`w` va `h` — katta rasmning o'lchami. Kartalar, nuqtalar va `03 / 07` hisoblagichi o'zi yangilanadi. `index.html` dagi `<noscript>` ro'yxatiga ham havolani qo'shib qo'ying (JavaScript o'chiq brauzerlar va qidiruv tizimlari uchun).
 
 ## Aloqa formasi
 
