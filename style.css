@@ -946,27 +946,51 @@ html.lb-open {
     max-height: calc(100dvh - 2rem);
     margin: auto;
     padding: 0;
-    border: 1px solid var(--border-color);
-    border-radius: 1.25rem;
+    border: 0;
     color: var(--text-color);
-    background: var(--bg-color);
-    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
-    overflow: hidden;
+    /* Kartaning o'zi .lb-bg da: ochilishda rasm atrofida yoyiladi (certs.js) */
+    background: transparent;
+    overflow: visible;
 }
 
-.lb[open] {
-    animation: lb-in 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+.lb-bg {
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--border-color);
+    border-radius: 1.25rem;
+    background: var(--bg-color);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
 }
 
 .lb::backdrop {
     background: rgba(0, 0, 0, 0.72);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
+    animation: lb-fade-in 0.45s ease both;
 }
 
-@keyframes lb-in {
-    from { opacity: 0; transform: translateY(16px) scale(0.97); }
-    to { opacity: 1; transform: none; }
+.lb.is-closing::backdrop {
+    animation: lb-fade-out 0.7s ease 0.1s both;
+}
+
+@keyframes lb-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes lb-fade-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+/* Lightbox ochiq paytda karuseldagi o'sha karta "ko'tarilgan" — yashirin */
+.cf-card.is-lifted {
+    opacity: 0 !important;
+    transition: none;
+}
+
+.lb-inner > :not(.lb-bg):not(.lb-close) {
+    position: relative;
 }
 
 .lb-inner {

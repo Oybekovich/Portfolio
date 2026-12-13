@@ -10,7 +10,7 @@ Olimboyev A'lobek Oybekovichning shaxsiy portfolio sayti: loyihalar, sertifikatl
 | `style.css` | Hamma uslublar |
 | `script.js` | Til, mavzu, menyu, animatsiyalar va aloqa formasi |
 | `hero-visuals.js` | About'ning o'ng tomonidagi vizual: texnologiya logotiplari (HTML5, CSS3, JS, Tailwind, Git, Supabase) yumaloq nuqtalardan — logotip 3D burilib, suzib turadi; almashganda sochilib, nuqtalar keyingisiga yig'iladi. Kursor — "qora tuynuk": nuqtalar chetga itarilib, prujinadek qaytadi; bosib turilsa tortadi, qo'yib yuborilsa sochadi. Logotiplar: Simple Icons (CC0) |
-| `certs.js` | Sertifikatlar karuseli (3D coverflow): ro'yxat (`CERTS`), avtomatik o'tish (3 s; sichqoncha ustida, klaviatura fokusida, bo'lim ekranda bo'lmaganda va lightbox ochiqligida pauza), strelkalar, nuqtalar, surish (swipe), sensorli panelda ikki barmoq / Shift+g'ildirak, ←/→ va kattalashtiruvchi lightbox |
+| `certs.js` | Sertifikatlar karuseli (3D coverflow): ro'yxat (`CERTS`), avtomatik o'tish (3 s; sichqoncha ustida, klaviatura fokusida, bo'lim ekranda bo'lmaganda va lightbox ochiqligida pauza), strelkalar, nuqtalar, surish (swipe), sensorli panelda ikki barmoq / Shift+g'ildirak, ←/→ va lightbox (sertifikat karuseldan kattalashib uchib chiqadi, atrofida karta yoyiladi, yozuvlar birin-ketin chiqadi; yopilganda joyiga qaytadi) |
 | `api/contact.js` | Vercel serverless funksiyasi: aloqa formasidan kelgan xabarni Telegram botga yuboradi |
 | `cv.html`, `cv.pdf` | Rezyume |
 | `certs/` | Sertifikat rasmlari (WebP) |

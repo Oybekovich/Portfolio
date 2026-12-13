@@ -222,34 +222,57 @@ const CERT_TEXT = {
     });
 
     // Gorizontal aylantirish: noutbuk sensorli panelida ikki barmoq bilan chapga/o'ngga,
-    // yoki sichqonchada Shift + g'ildirak. Bitta harakat = bitta sertifikat:
-    // panel barmoq qo'yilgandan keyin ham bir muddat "inersiya" hodisalarini yuboradi,
-    // shuning uchun o'tgandan keyin hodisalar 250 ms to'xtamaguncha (kamida 600 ms)
-    // keyingi o'tish bo'lmaydi.
-    // Vertikal aylantirishga tegilmaydi — sahifa odatdagidek pastga tushadi.
-    let wheelSum = 0, wheelLocked = false, wheelQuiet = null, wheelLockedAt = 0, wheelLastAt = 0;
+    // yoki sichqonchada Shift + g'ildirak. Bitta harakat = bitta sertifikat.
+    // - Harakatning yo'nalishi boshida bir marta aniqlanadi: gorizontal bo'lsa karusel
+    //   o'tadi (ozgina qiyshiq bo'lsa ham), vertikal bo'lsa sahifa odatdagidek aylanadi.
+    // - Panel barmoq qo'yilgandan keyin ham "inersiya" hodisalarini yuboradi — ular
+    //   o'sha harakatning davomi. Lekin inersiya paytida qilingan yangi harakat
+    //   (siljish ketma-ket kuchayadi yoki yo'nalish o'zgaradi) yangi qadam hisoblanadi.
+    const WHEEL_GAP = 160;   // shuncha ms hodisa bo'lmasa — yangi harakat
+    const WHEEL_STEP = 30;   // o'tish uchun yetarli siljish (px)
+    let g = null;            // joriy harakat
+    let wheelLastAt = 0, wheelLastFire = 0, wheelLastDir = 0;
+    const newGesture = () => ({ axis: null, sx: 0, sy: 0, acc: 0, fired: false, firedAt: 0, lastAbs: 0, rise: 0, dir: 0 });
     root.addEventListener('wheel', (e) => {
-        let dx = e.deltaX;
-        if (!dx && e.shiftKey) dx = e.deltaY; // ba'zi brauzerlar Shift+g'ildirakni deltaY'da beradi
-        if (Math.abs(dx) <= Math.abs(e.shiftKey ? 0 : e.deltaY)) return;
-        e.preventDefault(); // brauzerning "orqaga/oldinga" sahifa o'tishini to'xtatadi
-        if (e.deltaMode === 1) dx *= 16; // qatorlarda kelsa — pikselga
+        if (e.ctrlKey) return; // ikki barmoq bilan kattalashtirish (pinch)
+        let dx = e.deltaX, dy = e.deltaY;
+        if (e.shiftKey && !dx) { dx = dy; dy = 0; } // Shift + g'ildirak
+        if (e.deltaMode === 1) { dx *= 16; dy *= 16; } // qatorlarda kelsa — pikselga
         const t = performance.now();
-        clearTimeout(wheelQuiet);
-        wheelQuiet = setTimeout(() => { wheelSum = 0; }, 250);
-        // Qulf: o'tgandan keyin kamida 600 ms va hodisalar 250 ms to'xtamaguncha.
-        if (wheelLocked && (t - wheelLockedAt < 600 || t - wheelLastAt < 250)) {
-            wheelLastAt = t;
-            return;
+        const ax = Math.abs(dx);
+        if (!g || t - wheelLastAt > WHEEL_GAP) g = newGesture();
+        else if (g.axis === 'x' && Math.abs(dy) > 4 && Math.abs(dy) > ax * 2) {
+            g = newGesture(); // gorizontaldan keyin darhol vertikal — sahifa aylansin
+        } else if (g.axis === 'x' && g.fired) {
+            // Inersiya faqat susayadi; siljish ketma-ket o'ssa (yoki yo'nalish
+            // o'zgarsa) — barmoqlar yangi harakat boshladi.
+            const turned = dx && Math.sign(dx) !== g.dir;
+            g.rise = ax > g.lastAbs + 0.5 ? g.rise + 1 : 0;
+            if (t - g.firedAt > 200 && ax > 2 && (g.rise >= 2 || turned)) {
+                g = newGesture(); g.axis = 'x';
+            }
         }
-        wheelLocked = false;
         wheelLastAt = t;
-        wheelSum += dx;
-        if (Math.abs(wheelSum) >= 40) {
-            go(active + (wheelSum > 0 ? 1 : -1), true);
-            wheelLocked = true;
-            wheelLockedAt = t;
-            wheelSum = 0;
+        if (!g.axis) {
+            g.sx += dx; g.sy += dy;
+            if (Math.abs(g.sx) + Math.abs(g.sy) >= 6) g.axis = Math.abs(g.sx) > Math.abs(g.sy) ? 'x' : 'y';
+            else if (ax <= Math.abs(dy)) return;
+        }
+        if (g.axis === 'y') return;
+        e.preventDefault(); // brauzerning "orqaga/oldinga" sahifa o'tishini ham to'xtatadi
+        g.lastAbs = ax;
+        if (g.fired) return;
+        g.acc += dx;
+        if (Math.abs(g.acc) >= WHEEL_STEP) {
+            g.fired = true;
+            g.firedAt = t;
+            g.dir = Math.sign(g.acc);
+            // Sahifa qotib, hodisalar siyrak kelsa ham bitta harakat ikki marta
+            // o'tkazmasin: bir yo'nalishda ketma-ket o'tishlar orasida kamida 350 ms.
+            if (g.dir === wheelLastDir && t - wheelLastFire < 350) return;
+            wheelLastDir = g.dir;
+            wheelLastFire = t;
+            go(active + g.dir, true);
         }
     }, { passive: false });
 
@@ -290,13 +313,22 @@ const CERT_TEXT = {
     });
 
     // --- Lightbox ---
+    // Ochilish: sertifikat karuseldagi joyidan kattalashib o'rtaga uchadi, keyin
+    // atrofida karta yoyiladi va yozuvlar birin-ketin chiqadi. Yopilish — teskarisi:
+    // rasm karuseldagi o'z joyiga qaytib tushadi.
     const box = document.getElementById('cert-lightbox');
+    const boxBg = box.querySelector('.lb-bg');
     const boxImg = box.querySelector('.lb-img');
     const boxIssuer = box.querySelector('.lb-issuer');
     const boxTitle = box.querySelector('.lb-title');
     const boxLink = box.querySelector('.lb-link');
     const boxCount = box.querySelector('.lb-count');
+    const boxUi = [boxIssuer, boxTitle, boxCount, boxLink, box.querySelector('.lb-close'),
+        box.querySelector('.lb-prev'), box.querySelector('.lb-next')];
+    const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
     let boxIndex = 0;
+    let busy = false;    // ochilish/yopilish animatsiyasi ketmoqda
+    let lifted = null;   // karuselda "ko'tarilgan" (yashiringan) karta
 
     function fillLightbox(i) {
         boxIndex = ((i % n) + n) % n;
@@ -310,25 +342,134 @@ const CERT_TEXT = {
         boxLink.href = c.url;
         boxCount.textContent = `${pad(boxIndex + 1)} / ${pad(n)}`;
     }
-    function openLightbox(i) {
+
+    // Katta rasm yuklanib bo'lguncha (ko'pi bilan 300 ms) kutish — uchish bo'sh bo'lmasin.
+    function ready(img) {
+        if (img.complete && img.naturalWidth) return Promise.resolve();
+        return Promise.race([img.decode().catch(() => {}), new Promise((r) => setTimeout(r, 300))]);
+    }
+
+    function lift(i) {
+        if (lifted) {
+            // Karta darhol (so'nmasdan) qaytsin — uchib kelgan rasm aynan uning joyida
+            lifted.style.transition = 'none';
+            lifted.classList.remove('is-lifted');
+            void lifted.offsetWidth;
+            const el = lifted;
+            requestAnimationFrame(() => { el.style.transition = ''; });
+        }
+        lifted = i === null ? null : cards[i];
+        if (lifted) lifted.classList.add('is-lifted');
+    }
+
+    // Karusel markazidagi (faol) karta joyidan lightbox rasmi joyiga o'tish
+    function flight(from, to) {
+        return `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})`;
+    }
+    function clipAround(rect, bg) {
+        return `inset(${rect.top - bg.top}px ${bg.right - rect.right}px ${bg.bottom - rect.bottom}px ${rect.left - bg.left}px round 12px)`;
+    }
+
+    async function openLightbox(i) {
+        if (busy || box.open) return;
+        busy = true;
         fillLightbox(i);
         hold('lightbox', true);
+        const from = stage.getBoundingClientRect(); // faol karta har doim sahna o'rtasida
+        await ready(boxImg);
         document.documentElement.classList.add('lb-open');
+        box.classList.remove('is-closing');
         box.showModal();
+        lift(i);
+        if (reduceMotion.matches) {
+            await box.animate({ opacity: [0, 1] }, { duration: 200 }).finished;
+            busy = false;
+            return;
+        }
+        const to = boxImg.getBoundingClientRect();
+        const bg = boxBg.getBoundingClientRect();
+        const anims = [
+            boxImg.animate(
+                [{ transform: flight(from, to), borderRadius: '14px' }, { transform: 'none' }],
+                { duration: 620, easing: EASE }),
+            boxBg.animate(
+                [{ clipPath: clipAround(to, bg), opacity: 0 }, { clipPath: clipAround(to, bg), opacity: 1, offset: 0.15 }, { clipPath: 'inset(0 round 20px)', opacity: 1 }],
+                { duration: 520, delay: 380, easing: EASE, fill: 'backwards' }),
+            ...boxUi.map((el, k) => el.animate(
+                [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }],
+                { duration: 380, delay: 640 + k * 55, easing: EASE, fill: 'backwards' })),
+        ];
+        await Promise.allSettled(anims.map((a) => a.finished));
+        busy = false;
     }
+
+    async function closeLightbox() {
+        if (busy || !box.open) return;
+        busy = true;
+        document.documentElement.classList.remove('lb-open');
+        go(boxIndex); // lightbox'da ko'rilgan sertifikat karuselda faol bo'lsin
+        lift(boxIndex);
+        box.classList.add('is-closing'); // fon so'nadi (CSS)
+        if (!reduceMotion.matches) {
+            const to = stage.getBoundingClientRect();
+            const img = boxImg.getBoundingClientRect();
+            const bg = boxBg.getBoundingClientRect();
+            const anims = [
+                ...boxUi.map((el) => el.animate(
+                    [{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' })),
+                boxBg.animate(
+                    [{ clipPath: 'inset(0 round 20px)', opacity: 1 }, { clipPath: clipAround(img, bg), opacity: 1, offset: 0.85 }, { clipPath: clipAround(img, bg), opacity: 0 }],
+                    { duration: 340, delay: 80, easing: EASE, fill: 'forwards' }),
+                boxImg.animate(
+                    [{ transform: 'none' }, { transform: flight(to, img), borderRadius: '14px' }],
+                    { duration: 520, delay: 300, easing: EASE, fill: 'forwards' }),
+            ];
+            await Promise.allSettled(anims.map((a) => a.finished));
+            anims.forEach((a) => a.cancel());
+        } else {
+            await box.animate({ opacity: [1, 0] }, { duration: 160 }).finished;
+        }
+        box.close();
+        busy = false;
+    }
+
+    // Lightbox ichida oldingi/keyingi: rasm va yozuvlar yon tomonga sirg'alib almashadi.
+    async function swap(dir) {
+        if (busy) return;
+        busy = true;
+        const parts = [boxImg, boxIssuer, boxTitle, boxCount];
+        if (!reduceMotion.matches) {
+            await Promise.allSettled(parts.map((el) => el.animate(
+                [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${-dir * 24}px)` }],
+                { duration: 160, easing: 'ease-in', fill: 'forwards' }).finished));
+        }
+        fillLightbox(boxIndex + dir);
+        await ready(boxImg);
+        parts.forEach((el) => el.getAnimations().forEach((a) => a.cancel()));
+        if (!reduceMotion.matches) {
+            parts.forEach((el, k) => el.animate(
+                [{ opacity: 0, transform: `translateX(${dir * 24}px)` }, { opacity: 1, transform: 'none' }],
+                { duration: 300, delay: k * 40, easing: EASE, fill: 'backwards' }));
+        }
+        busy = false;
+    }
+
     box.addEventListener('close', () => {
         document.documentElement.classList.remove('lb-open');
-        go(boxIndex); // lightbox'da ko'rilgan sertifikat karuselda ham faol bo'lsin
+        box.classList.remove('is-closing');
+        lift(null);
+        if (active !== boxIndex) go(boxIndex);
         hold('lightbox', false);
         cards[active].focus({ preventScroll: true });
     });
-    box.querySelector('.lb-close').addEventListener('click', () => box.close());
-    box.querySelector('.lb-prev').addEventListener('click', () => fillLightbox(boxIndex - 1));
-    box.querySelector('.lb-next').addEventListener('click', () => fillLightbox(boxIndex + 1));
-    box.addEventListener('click', (e) => { if (e.target === box) box.close(); }); // fonni bosish
+    box.addEventListener('cancel', (e) => { e.preventDefault(); closeLightbox(); }); // Esc
+    box.querySelector('.lb-close').addEventListener('click', closeLightbox);
+    box.querySelector('.lb-prev').addEventListener('click', () => swap(-1));
+    box.querySelector('.lb-next').addEventListener('click', () => swap(1));
+    box.addEventListener('click', (e) => { if (e.target === box) closeLightbox(); }); // fonni bosish
     box.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowLeft') fillLightbox(boxIndex - 1);
-        if (e.key === 'ArrowRight') fillLightbox(boxIndex + 1);
+        if (e.key === 'ArrowLeft') swap(-1);
+        if (e.key === 'ArrowRight') swap(1);
     });
 
     layout();
