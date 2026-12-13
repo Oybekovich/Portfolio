@@ -45,7 +45,7 @@ const CERTS = [
     },
 ];
 
-const CERT_AUTOPLAY_MS = 5000;
+const CERT_AUTOPLAY_MS = 3000;
 
 const CERT_TEXT = {
     view: { en: 'View Certificate', uz: "Sertifikatni ko'rish", ru: 'Посмотреть сертификат' },
@@ -187,8 +187,20 @@ const CERT_TEXT = {
         root.classList.toggle('is-paused', now);
     }
 
-    root.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hold('hover', true); });
-    root.addEventListener('pointerleave', () => hold('hover', false));
+    // Sichqoncha faqat kartalar, strelkalar yoki pastki yozuv ustida bo'lsa to'xtatadi
+    // (karusel ekranning to'liq kengligida — bo'sh chetlar to'xtatmasin).
+    const hovered = new Set();
+    root.querySelectorAll('.cf-stage, .cf-arrow, .cf-bottom').forEach((el) => {
+        el.addEventListener('pointerenter', (e) => {
+            if (e.pointerType !== 'mouse') return;
+            hovered.add(el);
+            hold('hover', true);
+        });
+        el.addEventListener('pointerleave', () => {
+            hovered.delete(el);
+            if (!hovered.size) hold('hover', false);
+        });
+    });
     // Faqat klaviatura fokusi to'xtatadi: sichqoncha/barmoq bilan bosilgan tugma
     // fokusda qolib, karuselni butunlay to'xtatib qo'ymasin.
     root.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) hold('focus', true); });
@@ -208,6 +220,38 @@ const CERT_TEXT = {
         if (e.key === 'ArrowLeft') { e.preventDefault(); go(active - 1, true); cards[active].focus({ preventScroll: true }); }
         if (e.key === 'ArrowRight') { e.preventDefault(); go(active + 1, true); cards[active].focus({ preventScroll: true }); }
     });
+
+    // Gorizontal aylantirish: noutbuk sensorli panelida ikki barmoq bilan chapga/o'ngga,
+    // yoki sichqonchada Shift + g'ildirak. Bitta harakat = bitta sertifikat:
+    // panel barmoq qo'yilgandan keyin ham bir muddat "inersiya" hodisalarini yuboradi,
+    // shuning uchun o'tgandan keyin hodisalar 250 ms to'xtamaguncha (kamida 600 ms)
+    // keyingi o'tish bo'lmaydi.
+    // Vertikal aylantirishga tegilmaydi — sahifa odatdagidek pastga tushadi.
+    let wheelSum = 0, wheelLocked = false, wheelQuiet = null, wheelLockedAt = 0, wheelLastAt = 0;
+    root.addEventListener('wheel', (e) => {
+        let dx = e.deltaX;
+        if (!dx && e.shiftKey) dx = e.deltaY; // ba'zi brauzerlar Shift+g'ildirakni deltaY'da beradi
+        if (Math.abs(dx) <= Math.abs(e.shiftKey ? 0 : e.deltaY)) return;
+        e.preventDefault(); // brauzerning "orqaga/oldinga" sahifa o'tishini to'xtatadi
+        if (e.deltaMode === 1) dx *= 16; // qatorlarda kelsa — pikselga
+        const t = performance.now();
+        clearTimeout(wheelQuiet);
+        wheelQuiet = setTimeout(() => { wheelSum = 0; }, 250);
+        // Qulf: o'tgandan keyin kamida 600 ms va hodisalar 250 ms to'xtamaguncha.
+        if (wheelLocked && (t - wheelLockedAt < 600 || t - wheelLastAt < 250)) {
+            wheelLastAt = t;
+            return;
+        }
+        wheelLocked = false;
+        wheelLastAt = t;
+        wheelSum += dx;
+        if (Math.abs(wheelSum) >= 40) {
+            go(active + (wheelSum > 0 ? 1 : -1), true);
+            wheelLocked = true;
+            wheelLockedAt = t;
+            wheelSum = 0;
+        }
+    }, { passive: false });
 
     // Surish (barmoq va sichqoncha). Kichik siljish — oddiy bosish hisoblanadi.
     let startX = null, startY = 0, dragged = false;
