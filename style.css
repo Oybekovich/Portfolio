@@ -2174,7 +2174,7 @@ body:not(.dark) .pf-stage { --ink-mix: #000; }
     pointer-events: none;
 }
 
-.pf-fx-flash { z-index: 2; width: 40%; filter: blur(22px); mix-blend-mode: screen; will-change: transform, opacity; }
+.pf-fx-flash { z-index: 2; width: 40%; background: radial-gradient(circle, #fff 0%, var(--accent) 35%, transparent 70%); filter: blur(18px); mix-blend-mode: screen; will-change: transform, opacity; }
 body:not(.dark) .pf-fx-flash { mix-blend-mode: normal; }
 
 @media (max-width: 860px) {

@@ -149,8 +149,6 @@
                 flash.style.opacity = '0';
                 cover.innerHTML = coverImg(p);
                 badges.innerHTML = p.techs.map((t) => chip(t, 'pf-badge')).join('');
-                const cols = p.techs.map((t) => t.color || '#888');
-                flash.style.background = `conic-gradient(${[...cols, cols[0]].join(',')})`;
                 if (!animate) return;
 
                 const box = fx.getBoundingClientRect();
@@ -185,8 +183,7 @@
                         el.style.opacity = op.toFixed(3);
                         el.style.transform = `translate3d(${(cx + Math.cos(a) * r).toFixed(2)}px, ${(cy + Math.sin(a) * r).toFixed(2)}px, 0) scale(${sc.toFixed(3)})`;
                     });
-                    // Markazdagi nur: qo'shilish paytida kattalashib yonadi, keyin portlaydi
-                    const deg = (th * 180) / Math.PI;
+                    // Markazdagi nur (bitta rang — saytning asosiy rangi): qo'shilish paytida kattalashib yonadi, keyin portlaydi
                     let fs;
                     let fo;
                     if (t < hit) {
@@ -198,7 +195,7 @@
                         fo = 0.9 * (1 - b);
                     }
                     flash.style.opacity = fo.toFixed(3);
-                    flash.style.transform = `translate(-50%, -50%) scale(${fs.toFixed(3)}) rotate(${deg.toFixed(1)}deg)`;
+                    flash.style.transform = `translate(-50%, -50%) scale(${fs.toFixed(3)})`;
                     if (t >= hit + BURST) {
                         tiles.innerHTML = '';
                         flash.style.opacity = '0';
@@ -208,8 +205,8 @@
                 });
 
                 A.add(cover.animate([
-                    { clipPath: 'circle(0% at 50% 46%)', filter: 'brightness(2.2) saturate(1.4)', transform: 'scale(.92)' },
-                    { clipPath: 'circle(75% at 50% 46%)', filter: 'brightness(1) saturate(1)', transform: 'scale(1)' },
+                    { clipPath: 'circle(0% at 50% 46%)', filter: 'brightness(1.8)', transform: 'scale(.92)' },
+                    { clipPath: 'circle(75% at 50% 46%)', filter: 'brightness(1)', transform: 'scale(1)' },
                 ], { duration: 820, delay: hit - 60, fill: 'both', easing: 'cubic-bezier(.2,.7,.2,1)' }));
 
                 // Qo'shilgan belgilar markazdan qayta chiqadi: avval aylana bo'lib ochiladi, keyin rasm ostiga tushadi
