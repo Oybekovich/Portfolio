@@ -1959,6 +1959,7 @@ body:not(.dark) .sk-stage { --ink-mix: #000; }
 .sk-stage :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* JavaScript o'chiq bo'lsa */
+.js .sk-fallback { display: none; } /* JavaScript bor: skills.js o'zi quradi, ro'yxatni chizish shart emas */
 .sk-fallback {
     display: flex;
     flex-wrap: wrap;
@@ -2433,6 +2434,8 @@ body:not(.dark) .pf-fx-flash { mix-blend-mode: normal; }
 .sk-f-g { margin-top: 1.25rem; }
 .sk-f-g > .sk-map-gl { display: block; margin-bottom: 0.5rem; }
 .sk-f-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.45rem; }
+/* Ochilguncha chizilmaydi (skills.js: is-lazy); balandligi skills.js dagi taxmin bilan band turadi */
+.sk-f.is-lazy .sk-f-grid { content-visibility: hidden; }
 
 .sk-f-t {
     display: grid;

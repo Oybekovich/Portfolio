@@ -310,6 +310,10 @@
     const tile = (s) => `<button type="button" class="sk-f-t ${s.projects.length ? '' : 'is-free'}" data-id="${s.id}" style="${brand(s)}" aria-pressed="false">
         ${icon(s)}<span class="sk-t-n">${s.name}</span><span class="sk-t-u">${usage(s)}</span></button>`;
     const GROUP_ORDER = ['core', 'shipped', 'tools', 'learning'];
+    // Plitka balandligi va oralig'i (style.css: .sk-f-t, .sk-f-grid) — chizilmagan guruh joyini band qilish uchun
+    const TILE_H = 48;
+    const TILE_GAP = 7;
+    let tilesShown = false; // bir marta ochilgach, til almashib qayta qurilsa ham darhol ko'rinadi
 
     function buildFilter(root) {
         root.innerHTML = `<div class="sk-f">
@@ -353,10 +357,37 @@
             if (e.target.closest('.sk-f-go') && proj) goToProject(proj);
         });
         paint();
+
+        // Plitkalar telefonda birinchi ekrandan pastda turadi: sahifa ochilishida ular chizilmaydi
+        // (content-visibility: hidden, joyi oldindan hisoblangan balandlik bilan band) — foydalanuvchi
+        // birinchi marta aylantirganda yoki guruh ekranga yaqinlashganda ochiladi.
+        // Lighthouse: Total Blocking Time (sahifa ochilishidagi layout ancha kichrayadi).
+        const grids = [...box.querySelectorAll('.sk-f-grid')];
+        let io = null;
+        const reveal = () => {
+            tilesShown = true;
+            box.classList.remove('is-lazy');
+            if (io) io.disconnect();
+            window.removeEventListener('scroll', reveal);
+        };
+        if (!tilesShown) {
+            grids.forEach((g) => {
+                const rows = Math.ceil(g.children.length / 2);
+                g.style.containIntrinsicSize = `auto ${rows * TILE_H + (rows - 1) * TILE_GAP}px`;
+            });
+            box.classList.add('is-lazy');
+            io = new IntersectionObserver((entries) => {
+                if (entries.some((e) => e.isIntersecting)) reveal();
+            }, { rootMargin: '0px 0px 100px 0px' });
+            grids.forEach((g) => io.observe(g));
+            window.addEventListener('scroll', reveal, { passive: true });
+        }
         return {
-            start() {}, stop() {}, destroy() {},
+            start() {}, stop() {},
+            destroy() { if (io) io.disconnect(); window.removeEventListener('scroll', reveal); },
             focusSkill(id) {
                 if (!byId[id]) return;
+                reveal();
                 skill = id; proj = ''; paint();
                 box.querySelector(`.sk-f-t[data-id="${id}"]`).scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
             },

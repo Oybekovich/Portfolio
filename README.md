@@ -22,7 +22,7 @@ Olimboyev A'lobek Oybekovichning shaxsiy portfolio sayti: loyihalar, sertifikatl
 
 Build bosqichi yo'q: oddiy statik fayllar va bitta serverless funksiya.
 
-**Tezlik (Lighthouse, telefon):** pastdagi bo'limlar `content-visibility: auto` bilan — brauzer ularni ko'ringuncha chizmaydi (`style.css`, `.section`). Sertifikatlar karuseli (`certs.js`) va Projects (`projects.js`) bo'lim ekranga yaqinlashgandagina quriladi — sahifa ochilishida asosiy oqim band bo'lmaydi (Total Blocking Time). Skills esa darhol quriladi: u birinchi ekranda ko'rinadi, kechiktirilsa ish birinchi chizishdan keyinga o'tib, TBT aksincha oshadi (o'lchab ko'rilgan). CSS'ni `index.html` ichiga joylash ham sinab ko'rilgan: FCP biroz tezlashadi, lekin TBT oshadi — shuning uchun `style.css` alohida qoldi.
+**Tezlik (Lighthouse, telefon):** pastdagi bo'limlar `content-visibility: auto` bilan — brauzer ularni ko'ringuncha chizmaydi (`style.css`, `.section`). Sertifikatlar karuseli (`certs.js`) va Projects (`projects.js`) bo'lim ekranga yaqinlashgandagina quriladi — sahifa ochilishida asosiy oqim band bo'lmaydi (Total Blocking Time). Skills esa darhol quriladi: u birinchi ekranda ko'rinadi, kechiktirilsa ish birinchi chizishdan keyinga o'tib, TBT aksincha oshadi (o'lchab ko'rilgan). Telefondagi Skills plitkalari (`.sk-f-grid`) esa birinchi aylantirishgacha `content-visibility: hidden` bilan chizilmaydi (`skills.js`, `is-lazy`) — joyi oldindan band, shuning uchun sahifa sakramaydi. CSS'ni `index.html` ichiga joylash ham sinab ko'rilgan: FCP biroz tezlashadi, lekin TBT oshadi — shuning uchun `style.css` alohida qoldi.
 
 ## Loyiha muqovalarini yangilash
 
