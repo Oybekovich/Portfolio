@@ -1376,7 +1376,7 @@ body:not(.dark) .project-tags .tag {
 @media (max-width: 767px) {
     .form-row {
         grid-template-columns: 1fr;
-        margin-top: 0;
+        margin-top: 1.8125rem; /* telefonda forma padding 16 px + 29 px = tepada 45 px */
     }
 }
 
