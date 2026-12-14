@@ -269,14 +269,119 @@
         inst.show(P[i], animate && !reduced());
     }
 
+    // =============================================================== TELEFON: KARUSEL va RO'YXAT
+    const arrowSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>';
+    const MUI = {
+        hintC: { en: 'Swipe to browse projects', uz: "Loyihalarni ko'rish uchun suring", ru: 'Листайте, чтобы посмотреть проекты' },
+        more: { en: 'More', uz: 'Batafsil', ru: 'Подробнее' },
+        less: { en: 'Less', uz: 'Yig\'ish', ru: 'Свернуть' },
+    };
+    const iconsRow = (p) => `<div class="pf-chips">${p.techs.map((t) => chip(t)).join('')}</div>`;
+
+    function cardHtml(p, cls) {
+        return `<article class="${cls}" data-i="${p.i}">
+            <div class="pf-m-cover">${coverImg(p)}</div>
+            <div class="pf-m-body">
+                <span class="pf-count">${String(p.i + 1).padStart(2, '0')} / ${String(P.length).padStart(2, '0')}</span>
+                <div class="pf-head"><span class="project-icon">${p.icon}</span><div><h3 class="pf-title">${p.title}</h3><span class="pf-kind">${T(p.kind)}</span></div></div>
+                <p class="pf-desc">${T(p.desc)}</p>
+                ${cls === 'pf-l-item' ? `<button type="button" class="pf-more" aria-expanded="false">${T(MUI.more)}</button>` : ''}
+                ${iconsRow(p)}
+                <a class="btn btn-primary btn-sm" href="${p.href}" target="_blank" rel="noopener">${T(UI.view)} ${arrowSvg}</a>
+            </div>
+        </article>`;
+    }
+
+    // Karusel: kartalar yonma-yon, barmoq bilan suriladi (scroll-snap), keyingisi chetdan ko'rinib turadi
+    function buildCards(root) {
+        root.innerHTML = `<div class="pf pf-v-cards">
+            <p class="sk-hint">${T(MUI.hintC)}</p>
+            <div class="pf-c-track">${P.map((p) => cardHtml(p, 'pf-c-card')).join('')}</div>
+            <div class="pf-c-dots">${P.map((p) => `<button type="button" data-i="${p.i}" aria-label="${p.title}"></button>`).join('')}</div>
+        </div>`;
+        const track = root.querySelector('.pf-c-track');
+        const items = [...track.children];
+        const dots = [...root.querySelectorAll('.pf-c-dots button')];
+        const mark = (i) => {
+            active = i;
+            dots.forEach((d, k) => d.setAttribute('aria-current', String(k === i)));
+            items.forEach((c, k) => c.classList.toggle('is-on', k === i));
+        };
+        const go = (i, smooth = true) => track.scrollTo({ left: items[i].offsetLeft - items[0].offsetLeft, behavior: smooth && !reduced() ? 'smooth' : 'auto' });
+        let raf = 0;
+        track.addEventListener('scroll', () => {
+            cancelAnimationFrame(raf);
+            raf = requestAnimationFrame(() => {
+                // Chap chetga eng yaqin karta — hozirgisi
+                const x = track.scrollLeft;
+                let best = 0;
+                items.forEach((c, k) => { if (Math.abs(c.offsetLeft - items[0].offsetLeft - x) < Math.abs(items[best].offsetLeft - items[0].offsetLeft - x)) best = k; });
+                if (best !== active) mark(best);
+            });
+        }, { passive: true });
+        root.querySelector('.pf-c-dots').addEventListener('click', (e) => {
+            const d = e.target.closest('button');
+            if (d) go(+d.dataset.i);
+        });
+        mark(active);
+        requestAnimationFrame(() => go(active, false));
+        return { show(i) { mark(i); go(i); }, destroy() {} };
+    }
+
+    // Ro'yxat: hamma loyiha ketma-ket, tavsif yig'ilgan ("Batafsil" ochadi)
+    function buildList(root) {
+        root.innerHTML = `<div class="pf pf-v-list">${P.map((p) => cardHtml(p, 'pf-l-item')).join('')}</div>`;
+        const items = [...root.querySelectorAll('.pf-l-item')];
+        root.addEventListener('click', (e) => {
+            const b = e.target.closest('.pf-more');
+            if (!b) return;
+            const item = b.closest('.pf-l-item');
+            const on = !item.classList.contains('is-open');
+            item.classList.toggle('is-open', on);
+            b.setAttribute('aria-expanded', String(on));
+            b.textContent = T(on ? MUI.less : MUI.more);
+        });
+        return {
+            show(i) {
+                const it = items[i];
+                it.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'center' });
+                it.classList.remove('sk-flash');
+                void it.offsetWidth;
+                it.classList.add('sk-flash');
+                setTimeout(() => it.classList.remove('sk-flash'), 2400);
+            },
+            destroy() {},
+        };
+    }
+
+    // Telefon (≤860 px): variant <html data-m-projects> da (variants.js); kattada doim "Birlashish"
+    const mobileMq = window.matchMedia('(max-width: 860px)');
+    function variant() {
+        if (!mobileMq.matches) return 'fusion';
+        const v = document.documentElement.getAttribute('data-m-projects');
+        return v === 'cards' || v === 'list' ? v : 'fusion';
+    }
+    let mode = 'fusion';
+    let alt = null; // karusel yoki ro'yxat
+
     function mount() {
         if (inst) inst.destroy();
+        inst = null;
+        els = null;
+        alt = null;
         grid.hidden = true;
         stage.hidden = false;
+        mode = variant();
+        if (mode !== 'fusion') {
+            const host = document.createElement('div');
+            stage.replaceChildren(host);
+            alt = mode === 'cards' ? buildCards(host) : buildList(host);
+            return;
+        }
         stage.innerHTML = `<div class="pf pf-v-fusion">
             <p class="sk-hint">${T(UI.hint)}</p>
             <div class="pf-tabs" role="tablist">${P.map((p) => `<button type="button" class="pf-tab" role="tab" data-i="${p.i}">
-                <b>${p.title}</b><small>${T(p.kind)}</small></button>`).join('')}</div>
+                <b><span class="pf-tab-full">${p.title}</span><span class="pf-tab-short">${stack.PROJECTS[p.key].short || p.title}</span></b><small>${T(p.kind)}</small></button>`).join('')}</div>
             <div class="pf-body"><div class="pf-visual"></div><div class="pf-info"></div></div>
         </div>`;
         const root = stage.firstElementChild;
@@ -297,6 +402,20 @@
             open(i, true);
             els.tabs[i].focus();
         });
+        // Telefonda rasmni chapga/o'ngga surib keyingi/oldingi loyihaga o'tish
+        const vis = root.querySelector('.pf-visual');
+        let sx = 0, sy = 0, tracking = false;
+        vis.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') return; tracking = true; sx = e.clientX; sy = e.clientY; });
+        vis.addEventListener('pointercancel', () => { tracking = false; });
+        vis.addEventListener('pointerup', (e) => {
+            if (!tracking) return;
+            tracking = false;
+            const dx = e.clientX - sx;
+            if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(e.clientY - sy) * 1.3) return;
+            open((active + (dx < 0 ? 1 : -1) + P.length) % P.length, true);
+        });
+        // Suriladigan joy: gorizontal surishni brauzer o'zi aylantirib yubormasin
+        vis.style.touchAction = 'pan-y';
         root.addEventListener('click', (e) => {
             const s = e.target.closest('[data-skill]');
             if (s) {
@@ -309,11 +428,26 @@
         open(active, false);
     }
 
+    // Karusel va ro'yxatda texnologiya bosilsa — Skills'da ko'rsatish
+    stage.addEventListener('click', (e) => {
+        if (mode === 'fusion') return;
+        const s = e.target.closest('[data-skill]');
+        if (s) document.dispatchEvent(new CustomEvent('portfolio:skill', { detail: { id: s.dataset.skill } }));
+    });
+    mobileMq.addEventListener('change', mount);
+    document.addEventListener('portfolio:variant', (e) => { if (e.detail.k === 'projects') mount(); });
+
     // Skills'dagi loyiha kartasi bosilganda: shu yerga surib, o'sha loyihani ochish
     document.addEventListener('portfolio:project', (e) => {
+        const i = KEYS.indexOf(e.detail.key);
+        if (alt) {
+            e.preventDefault();
+            section.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' });
+            setTimeout(() => alt && alt.show(i), reduced() ? 0 : 450);
+            return;
+        }
         if (!els) return;
         e.preventDefault();
-        const i = KEYS.indexOf(e.detail.key);
         section.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' });
         seen = true;
         setTimeout(() => open(i, true), reduced() ? 0 : 450);

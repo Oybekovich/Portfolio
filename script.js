@@ -55,13 +55,11 @@ function setLanguage(lang, instant = false) {
         if (isActive) activeBtn = btn;
     });
     if (activeBtn) {
-        // O'lchamlar bir marta o'qiladi, keyin yoziladi (majburiy reflow kamroq)
-        const left = activeBtn.offsetLeft;
-        const width = activeBtn.offsetWidth;
-        if (instant) langPill.style.transition = 'none';
-        langPill.style.transform = `translateX(${left}px)`;
-        langPill.style.width = `${width}px`;
-        if (instant) requestAnimationFrame(() => { langPill.style.transition = ''; });
+        // Belgi o'rni CSS'da: tugma tartib raqami (--i) bo'yicha, o'lchash shart emas
+        const i = [...langBtns].indexOf(activeBtn);
+        if (instant) langPill.classList.add('no-anim');
+        langPill.style.setProperty('--i', i);
+        if (instant) requestAnimationFrame(() => requestAnimationFrame(() => langPill.classList.remove('no-anim')));
     }
 
     document.documentElement.lang = lang;

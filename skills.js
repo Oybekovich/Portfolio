@@ -127,14 +127,15 @@
 
     // O'rtadagi loyiha kartasi — tugma: bosilsa Projects bo'limida shu loyiha ochiladi
     const hub = (k) => `<button type="button" class="sk-hub sk-pnode" data-h="${k}" title="${T(UI.go)}">
-        <b>${PROJECTS[k].name}</b><small>${T(PROJECTS[k].kind)}</small></button>`;
+        <b>${PROJECTS[k].name}</b><small>${T(PROJECTS[k].kind)}</small><i class="sk-hub-s">${PROJECTS[k].short || PROJECTS[k].name}</i></button>`;
 
-    function buildMap(root) {
+    // vertical — telefon: loyihalar tepada bitta qatorda, ko'nikmalar ostida, chiziqlar pastdan tepaga
+    function buildMap(root, vertical = false) {
         const free = (s) => !s.projects.length;
         const node = (s) => `<button type="button" class="sk-node ${free(s) ? 'is-free' : ''}" data-id="${s.id}" style="${brand(s)}">
-            ${icon(s)}<span class="sk-node-n">${s.name}</span><span class="sk-node-u">${usage(s)}</span></button>`;
+            ${icon(s)}<span class="sk-node-n">${vertical && s.short ? s.short : s.name}</span><span class="sk-node-u">${usage(s)}</span></button>`;
         const col = (groups, cls) => `<div class="sk-map-col ${cls}">${groups.map((g) => `<div class="sk-map-g"><span class="sk-map-gl">${T(GROUPS[g])}</span>${inGroup(g).map(node).join('')}</div>`).join('')}</div>`;
-        root.innerHTML = `<div class="sk-map m-projects">
+        root.innerHTML = `<div class="sk-map m-projects${vertical ? ' is-vert' : ''}">
             <p class="sk-hint">${T(UI.hint)}</p>
             <div class="sk-map-grid">
                 <svg class="sk-map-svg" aria-hidden="true"></svg>
@@ -174,7 +175,7 @@
             const geo = edges.map((e) => {
                 const a = nodeEl[e.s].getBoundingClientRect();
                 const b = hubEl[e.h].getBoundingClientRect();
-                const up = b.bottom <= a.top + 2 && a.left < b.right && a.right > b.left;
+                const up = vertical || (b.bottom <= a.top + 2 && a.left < b.right && a.right > b.left);
                 const left = a.left + a.width / 2 < b.left + b.width / 2;
                 const sx = up ? a.left + a.width / 2 : (left ? a.right : a.left);
                 const sy = up ? a.top : a.top + a.height / 2;
@@ -298,6 +299,122 @@
         };
     }
 
+    // =============================================================== TELEFON: FILTR
+    // Tepada loyihalar, ostida ko'nikmalar plitkalari. Loyiha tanlansa uning texnologiyalari qoladi,
+    // qolganlari xiralashadi; ko'nikma bosilsa u ishlatilgan loyihalar yonadi.
+    const MUI = {
+        all: { en: 'All', uz: 'Hammasi', ru: 'Все' },
+        hintF: { en: 'Pick a project to see its stack, or tap a skill', uz: "Loyihani tanlang — nima bilan qurilgani qoladi. Yoki ko'nikmani bosing", ru: 'Выберите проект — останется его стек. Или нажмите на навык' },
+        hintS: { en: 'Swipe a shelf, tap a skill to see where it is used', uz: "Qatorni suring, ko'nikmani bosing — qayerda ishlatilgani chiqadi", ru: 'Листайте ряд, нажмите на навык — покажем, где он использован' },
+        open: { en: 'Open', uz: 'Ochish', ru: 'Открыть' },
+        usedIn: { en: 'Used in', uz: 'Qayerda ishlatilgan', ru: 'Где использован' },
+    };
+    const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+    const tile = (s, cls) => `<button type="button" class="${cls} ${s.projects.length ? '' : 'is-free'}" data-id="${s.id}" style="${brand(s)}" aria-pressed="false">
+        ${icon(s)}<span class="sk-t-n">${s.name}</span><span class="sk-t-u">${usage(s)}</span></button>`;
+    const GROUP_ORDER = ['core', 'shipped', 'tools', 'learning'];
+
+    function buildFilter(root) {
+        root.innerHTML = `<div class="sk-f">
+            <p class="sk-hint">${T(MUI.hintF)}</p>
+            <div class="sk-f-tabs">
+                <button type="button" class="sk-f-tab" data-h="" aria-pressed="true">${T(MUI.all)}</button>
+                ${PKEYS.map((k) => `<button type="button" class="sk-f-tab" data-h="${k}" aria-pressed="false">${PROJECTS[k].short || PROJECTS[k].name}</button>`).join('')}
+            </div>
+            <button type="button" class="sk-f-go" hidden></button>
+            ${GROUP_ORDER.map((g) => `<div class="sk-f-g"><span class="sk-map-gl">${T(GROUPS[g])}</span>
+                <div class="sk-f-grid">${inGroup(g).map((s) => tile(s, 'sk-f-t')).join('')}</div></div>`).join('')}
+        </div>`;
+        const box = root.firstElementChild;
+        const tabs = [...box.querySelectorAll('.sk-f-tab')];
+        const tiles = [...box.querySelectorAll('.sk-f-t')];
+        const go = box.querySelector('.sk-f-go');
+        let proj = '';
+        let skill = '';
+        function paint() {
+            box.classList.toggle('has-focus', !!(proj || skill));
+            tabs.forEach((t) => {
+                const k = t.dataset.h;
+                const on = skill ? byId[skill].projects.includes(k) : k === proj;
+                t.setAttribute('aria-pressed', String(on));
+                t.classList.toggle('is-lit', !!skill && on);
+            });
+            tiles.forEach((t) => {
+                const s = byId[t.dataset.id];
+                const on = skill ? s.id === skill : proj ? s.projects.includes(proj) : false;
+                t.classList.toggle('is-on', on);
+                t.setAttribute('aria-pressed', String(skill === s.id));
+            });
+            go.hidden = !proj;
+            if (proj) go.innerHTML = `<span>${T(MUI.open)}: <b>${PROJECTS[proj].name}</b></span>${arrow}`;
+        }
+        box.addEventListener('click', (e) => {
+            const t = e.target.closest('.sk-f-tab');
+            if (t) { proj = t.dataset.h; skill = ''; paint(); return; }
+            const s = e.target.closest('.sk-f-t');
+            if (s) { skill = skill === s.dataset.id ? '' : s.dataset.id; proj = ''; paint(); return; }
+            if (e.target.closest('.sk-f-go') && proj) goToProject(proj);
+        });
+        paint();
+        return {
+            start() {}, stop() {}, destroy() {},
+            focusSkill(id) {
+                if (!byId[id]) return;
+                skill = id; proj = ''; paint();
+                box.querySelector(`.sk-f-t[data-id="${id}"]`).scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
+            },
+        };
+    }
+
+    // =============================================================== TELEFON: JAVONLAR
+    // Har guruh — gorizontal suriladigan qator. Plitka bosilsa ostida ma'lumot chiqadi: qaysi
+    // loyihalarda ishlatilgan (bosilsa loyiha ochiladi).
+    function buildShelf(root) {
+        root.innerHTML = `<div class="sk-sh">
+            <p class="sk-hint">${T(MUI.hintS)}</p>
+            ${GROUP_ORDER.map((g) => `<div class="sk-sh-g" data-g="${g}"><span class="sk-map-gl">${T(GROUPS[g])} <em>${inGroup(g).length}</em></span>
+                <div class="sk-sh-row">${inGroup(g).map((s) => tile(s, 'sk-sh-t')).join('')}</div>
+                <div class="sk-sh-info" hidden></div></div>`).join('')}
+        </div>`;
+        const box = root.firstElementChild;
+        let cur = '';
+        function info(s) {
+            const ps = s.projects.map((k) => `<button type="button" class="sk-sh-p" data-h="${k}"><span><b>${PROJECTS[k].name}</b><small>${T(PROJECTS[k].kind)}</small></span>${arrow}</button>`).join('');
+            return `<div class="sk-sh-ih" style="${brand(s)}">${icon(s)}<b>${s.name}</b><span>${usage(s)}</span></div>
+                ${ps ? `<span class="sk-sh-l">${T(MUI.usedIn)}</span><div class="sk-sh-ps">${ps}</div>` : ''}`;
+        }
+        function select(id) {
+            cur = id;
+            box.querySelectorAll('.sk-sh-t').forEach((t) => {
+                const on = t.dataset.id === id;
+                t.classList.toggle('is-on', on);
+                t.setAttribute('aria-pressed', String(on));
+            });
+            box.querySelectorAll('.sk-sh-g').forEach((g) => {
+                const pane = g.querySelector('.sk-sh-info');
+                const has = !!id && byId[id].group === g.dataset.g;
+                pane.hidden = !has;
+                if (has) pane.innerHTML = info(byId[id]);
+            });
+        }
+        box.addEventListener('click', (e) => {
+            const p = e.target.closest('.sk-sh-p');
+            if (p) { goToProject(p.dataset.h); return; }
+            const t = e.target.closest('.sk-sh-t');
+            if (t) select(cur === t.dataset.id ? '' : t.dataset.id);
+        });
+        return {
+            start() {}, stop() {}, destroy() {},
+            focusSkill(id) {
+                if (!byId[id]) return;
+                select(id);
+                const t = box.querySelector(`.sk-sh-t[data-id="${id}"]`);
+                const row = t.parentElement;
+                row.scrollTo({ left: t.offsetLeft - row.offsetLeft - 16, behavior: reduced() ? 'auto' : 'smooth' });
+            },
+        };
+    }
+
     // =============================================================== boshqaruv
 
     let inst = null;
@@ -313,14 +430,27 @@
     function mount() {
         if (inst) { inst.stop(); inst.destroy(); inst = null; }
         stage.innerHTML = '';
-        stage.className = 'sk-stage sk-v-projects';
+        const v = variant();
+        stage.className = `sk-stage sk-v-projects sk-m-${v}`;
         // Har safar yangi idish: eski tinglovchilar u bilan birga yo'qoladi
         const host = document.createElement('div');
         host.className = 'sk-host';
         stage.appendChild(host);
-        inst = buildMap(host);
+        if (v === 'filter') inst = buildFilter(host);
+        else if (v === 'shelf') inst = buildShelf(host);
+        else inst = buildMap(host, mobileMq.matches);
         run();
     }
+
+    // Telefon (≤860 px): variant <html data-m-skills> da (variants.js); kattada doim xarita
+    const mobileMq = window.matchMedia('(max-width: 860px)');
+    function variant() {
+        if (!mobileMq.matches) return 'map';
+        const v = document.documentElement.getAttribute('data-m-skills');
+        return v === 'filter' || v === 'shelf' ? v : 'map';
+    }
+    mobileMq.addEventListener('change', mount);
+    document.addEventListener('portfolio:variant', (e) => { if (e.detail.k === 'skills') mount(); });
 
     // Til almashsa xarita shu tilda qayta quriladi
     new MutationObserver(mount)
