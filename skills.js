@@ -1,19 +1,15 @@
-// "Skills" bo'limi: ko'nikmalar xaritasi. Chapda va o'ngda ko'nikmalar, o'rtada "markaz", ular chiziqlar
-// bilan ulangan. Markaz uchun 2 variant:
+// "Skills" bo'limi: ko'nikmalar xaritasi. Chapda va o'ngda ko'nikmalar, o'rtada loyihalar, ular chiziqlar
+// bilan ulangan (ko'nikma qaysi loyihalarda ishlatilgan).
 //
-//   1 Loyihalar  — ko'nikma qaysi loyihalarda ishlatilgan (chiziqlar loyiha kartalariga boradi)
-//   2 Bosqichlar — mahsulot qurilishi: Interfeys → Mantiq → Ma'lumot → Platforma → Ishga tushirish → AI
-//
-// Projects bo'limi (projects.js) bilan bog'langan: loyiha kartasidagi "↓" o'sha loyihani ochadi
+// Projects bo'limi (projects.js) bilan bog'langan: o'rtadagi loyiha kartasi bosilsa o'sha loyiha ochiladi
 // ("portfolio:project" hodisasi), loyihadagi texnologiya bosilsa xaritada shu ko'nikma yonadi
 // ("portfolio:skill"). Ma'lumot window.portfolioStack orqali projects.js ga beriladi.
-// Tanlov localStorage va ?skills=<nom> da saqlanadi. Faqat bo'lim ekranda bo'lganda harakatlanadi.
+// Faqat bo'lim ekranda bo'lganda harakatlanadi.
 (() => {
     'use strict';
 
     const stage = document.getElementById('sk-stage');
-    const switcher = document.getElementById('sk-switcher');
-    if (!stage || !switcher) return;
+    if (!stage) return;
 
     const reduceMq = window.matchMedia('(prefers-reduced-motion: reduce)');
     const hoverMq = window.matchMedia('(hover: hover) and (pointer: fine)');
@@ -47,39 +43,30 @@
 
     // id, nom, sprayt belgisi (icons/stack.svg), brend rangi, guruh, loyihalar, bosqich
     const SKILLS = [
-        { id: 'html', name: 'HTML5', icon: 'html5', color: '#E34F26', group: 'core', projects: ['zm', 'gc', 'dq'], stage: 'ui' },
-        { id: 'css', name: 'CSS3', icon: 'css3', color: '#2F8FE0', group: 'core', projects: ['zm', 'gc', 'dq'], stage: 'ui' },
-        { id: 'js', name: 'JavaScript', icon: 'javascript', color: '#F7DF1E', group: 'core', projects: ['zm', 'gc', 'dq'], stage: 'logic' },
-        { id: 'tailwind', name: 'Tailwind CSS', short: 'Tailwind', icon: 'tailwind', color: '#38BDF8', group: 'core', projects: [], stage: 'ui' },
-        { id: 'sass', name: 'SCSS / SASS', short: 'Sass', icon: 'sass', color: '#CC6699', group: 'core', projects: [], stage: 'ui' },
-        { id: 'git', name: 'Git / GitHub', short: 'Git', icon: 'git', color: '#F05032', group: 'core', projects: ['zm', 'gc', 'dq', 'hb'], stage: 'ship' },
-        { id: 'supabase', name: 'Supabase', icon: 'supabase', color: '#3FCF8E', group: 'shipped', projects: ['zm', 'hb'], stage: 'data' },
-        { id: 'postgres', name: 'PostgreSQL', short: 'Postgres', icon: 'postgresql', color: '#4169E1', group: 'shipped', projects: ['zm'], stage: 'data' },
-        { id: 'pwa', name: 'PWA', icon: 'pwa', color: '#5A0FC8', group: 'shipped', projects: ['zm'], stage: 'platform' },
-        { id: 'dotnet', name: 'C# · .NET', short: 'C# .NET', icon: 'dotnet', color: '#512BD4', group: 'shipped', projects: ['gc'], stage: 'logic' },
-        { id: 'aspnet', name: 'ASP.NET Core', short: 'ASP.NET', icon: 'server', color: '#512BD4', group: 'shipped', projects: ['gc'], stage: 'data' },
-        { id: 'signalr', name: 'SignalR', icon: 'radio', color: '#0078D4', group: 'shipped', projects: ['gc'], stage: 'data' },
-        { id: 'wpf', name: 'WPF', icon: 'window', color: '#0078D4', group: 'shipped', projects: ['gc'], stage: 'platform' },
-        { id: 'vercel', name: 'Vercel', icon: 'vercel', color: '', group: 'shipped', projects: ['zm', 'gc', 'dq', 'hb'], stage: 'ship' },
-        { id: 'bash', name: 'Bash', icon: 'bash', color: '#4EAA25', group: 'tools', projects: [], stage: 'ship' },
-        { id: 'vscode', name: 'VS Code', icon: 'vscode', color: '#007ACC', group: 'tools', projects: [], stage: 'logic' },
-        { id: 'astudio', name: 'Android Studio', short: 'Android St.', icon: 'androidstudio', color: '#3DDC84', group: 'tools', projects: ['hb'], stage: 'platform' },
-        { id: 'cloudflare', name: 'Cloudflare', icon: 'cloudflare', color: '#F38020', group: 'tools', projects: [], stage: 'ship' },
-        { id: 'openai', name: 'OpenAI API', short: 'OpenAI', icon: 'openai', color: '#10A37F', group: 'learning', projects: [], stage: 'next' },
-        { id: 'genai', name: 'Generative AI', short: 'Gen AI', icon: 'sparkles', color: '#8E75B2', group: 'learning', projects: [], stage: 'next' },
+        { id: 'html', name: 'HTML5', icon: 'html5', color: '#E34F26', group: 'core', projects: ['zm', 'gc', 'dq'] },
+        { id: 'css', name: 'CSS3', icon: 'css3', color: '#2F8FE0', group: 'core', projects: ['zm', 'gc', 'dq'] },
+        { id: 'js', name: 'JavaScript', icon: 'javascript', color: '#F7DF1E', group: 'core', projects: ['zm', 'gc', 'dq'] },
+        { id: 'tailwind', name: 'Tailwind CSS', short: 'Tailwind', icon: 'tailwind', color: '#38BDF8', group: 'core', projects: [] },
+        { id: 'sass', name: 'SCSS / SASS', short: 'Sass', icon: 'sass', color: '#CC6699', group: 'core', projects: [] },
+        { id: 'git', name: 'Git / GitHub', short: 'Git', icon: 'git', color: '#F05032', group: 'core', projects: ['zm', 'gc', 'dq', 'hb'] },
+        { id: 'supabase', name: 'Supabase', icon: 'supabase', color: '#3FCF8E', group: 'shipped', projects: ['zm', 'hb'] },
+        { id: 'postgres', name: 'PostgreSQL', short: 'Postgres', icon: 'postgresql', color: '#4169E1', group: 'shipped', projects: ['zm'] },
+        { id: 'pwa', name: 'PWA', icon: 'pwa', color: '#5A0FC8', group: 'shipped', projects: ['zm'] },
+        { id: 'dotnet', name: 'C# · .NET', short: 'C# .NET', icon: 'dotnet', color: '#512BD4', group: 'shipped', projects: ['gc'] },
+        { id: 'aspnet', name: 'ASP.NET Core', short: 'ASP.NET', icon: 'server', color: '#512BD4', group: 'shipped', projects: ['gc'] },
+        { id: 'signalr', name: 'SignalR', icon: 'radio', color: '#0078D4', group: 'shipped', projects: ['gc'] },
+        { id: 'wpf', name: 'WPF', icon: 'window', color: '#0078D4', group: 'shipped', projects: ['gc'] },
+        { id: 'vercel', name: 'Vercel', icon: 'vercel', color: '', group: 'shipped', projects: ['zm', 'gc', 'dq', 'hb'] },
+        { id: 'bash', name: 'Bash', icon: 'bash', color: '#4EAA25', group: 'tools', projects: [] },
+        { id: 'vscode', name: 'VS Code', icon: 'vscode', color: '#007ACC', group: 'tools', projects: [] },
+        { id: 'astudio', name: 'Android Studio', short: 'Android St.', icon: 'androidstudio', color: '#3DDC84', group: 'tools', projects: ['hb'] },
+        { id: 'cloudflare', name: 'Cloudflare', icon: 'cloudflare', color: '#F38020', group: 'tools', projects: [] },
+        { id: 'openai', name: 'OpenAI API', short: 'OpenAI', icon: 'openai', color: '#10A37F', group: 'learning', projects: [] },
+        { id: 'genai', name: 'Generative AI', short: 'Gen AI', icon: 'sparkles', color: '#8E75B2', group: 'learning', projects: [] },
     ];
     const byId = Object.fromEntries(SKILLS.map((s) => [s.id, s]));
     const inGroup = (g) => SKILLS.filter((s) => s.group === g);
 
-    // Mahsulot qurilish bosqichlari (3-variant)
-    const STAGES = [
-        { k: 'ui', t: { en: 'Interface', uz: 'Interfeys', ru: 'Интерфейс' }, d: { en: 'What people see', uz: "Odamlar ko'radigan qism", ru: 'То, что видят люди' } },
-        { k: 'logic', t: { en: 'Logic', uz: 'Mantiq', ru: 'Логика' }, d: { en: 'How it behaves', uz: 'Qanday ishlashi', ru: 'Как это работает' } },
-        { k: 'data', t: { en: 'Data & server', uz: "Ma'lumot va server", ru: 'Данные и сервер' }, d: { en: 'Storage and live sync', uz: 'Saqlash va jonli aloqa', ru: 'Хранение и живая связь' } },
-        { k: 'platform', t: { en: 'Platform', uz: 'Platforma', ru: 'Платформа' }, d: { en: 'Web, Windows, Android', uz: 'Veb, Windows, Android', ru: 'Веб, Windows, Android' } },
-        { k: 'ship', t: { en: 'Ship', uz: 'Ishga tushirish', ru: 'Запуск' }, d: { en: 'Versions, deploy, domain', uz: 'Versiya, deploy, domen', ru: 'Версии, деплой, домен' } },
-        { k: 'next', t: { en: 'Next: AI', uz: 'Keyingisi: AI', ru: 'Дальше: ИИ' }, d: { en: 'Learning now', uz: "Hozir o'rganyapman", ru: 'Изучаю сейчас' }, next: true },
-    ];
 
     const STATUS = {
         core: { en: 'Courses & practice', uz: 'Kurs va mashqlarda', ru: 'Курсы и практика' },
@@ -94,12 +81,8 @@
     }
 
     const UI = {
-        hint: {
-            projects: { en: 'Hover or tap a skill to see where it is used', uz: "Ko'nikma ustiga boring yoki bosing — qayerda ishlatilgani yonadi", ru: 'Наведите или нажмите на навык — подсветятся проекты' },
-            stages: { en: 'How I build a product — from the interface to launch', uz: 'Mahsulotni qanday quraman — interfeysdan ishga tushirishgacha', ru: 'Как я делаю продукт — от интерфейса до запуска' },
-        },
+        hint: { en: 'Hover or tap a skill to see where it is used. Tap a project to open it', uz: "Ko'nikma ustiga boring yoki bosing — qayerda ishlatilgani yonadi. Loyihani bossangiz, o'zi ochiladi", ru: 'Наведите или нажмите на навык — подсветятся проекты. Нажмите на проект, чтобы открыть его' },
         projects: { en: 'Projects', uz: 'Loyihalar', ru: 'Проекты' },
-        stages: { en: 'How I build', uz: 'Qanday quraman', ru: 'Как я строю' },
         go: { en: 'Go to project', uz: "Loyihaga o'tish", ru: 'К проекту' },
     };
 
@@ -139,52 +122,24 @@
         setTimeout(() => card.classList.remove('sk-flash'), 2400);
     }
 
-    function wireGo(root) {
-        root.addEventListener('click', (e) => {
-            const b = e.target.closest('[data-go]');
-            if (b && root.contains(b)) goToProject(b.dataset.go);
-        });
-    }
 
     // =============================================================== XARITA
 
-    // Markazning turi: o'rtadagi kartalar (hub) va ko'nikma → hub bog'lanishi
-    function hubSpec(mode) {
-        if (mode === 'projects') {
-            return {
-                title: T(UI.projects),
-                hubs: PKEYS.map((k) => `<div class="sk-hub sk-pnode" data-h="${k}" tabindex="0">
-                    <b>${PROJECTS[k].name}</b><small>${T(PROJECTS[k].kind)}</small>
-                    <button type="button" class="sk-pnode-go" data-go="${k}" aria-label="${T(UI.go)}: ${PROJECTS[k].name}">↓</button></div>`).join(''),
-                links: (s) => s.projects,
-            };
-        }
-        return {
-            title: T(UI.stages),
-            hubs: STAGES.map((st, i) => `<div class="sk-hub sk-stagecard ${st.next ? 'is-next' : ''}" data-h="${st.k}" tabindex="0">
-                <span class="sk-stage-n">${String(i + 1).padStart(2, '0')}</span>
-                <span class="sk-stage-t"><b>${T(st.t)}</b><small>${T(st.d)}</small></span>
-                <span class="sk-stage-c">${SKILLS.filter((s) => s.stage === st.k).length}</span></div>`).join(''),
-            links: (s) => [s.stage],
-        };
-    }
+    // O'rtadagi loyiha kartasi — tugma: bosilsa Projects bo'limida shu loyiha ochiladi
+    const hub = (k) => `<button type="button" class="sk-hub sk-pnode" data-h="${k}" aria-label="${T(UI.go)}: ${PROJECTS[k].name}">
+        <b>${PROJECTS[k].name}</b><small>${T(PROJECTS[k].kind)}</small></button>`;
 
-    function buildMap(root, mode) {
-        const spec = hubSpec(mode);
-        const free = (s) => mode === 'projects' && !s.projects.length;
+    function buildMap(root) {
+        const free = (s) => !s.projects.length;
         const node = (s) => `<button type="button" class="sk-node ${free(s) ? 'is-free' : ''}" data-id="${s.id}" style="${brand(s)}">
             ${icon(s)}<span class="sk-node-n">${s.name}</span><span class="sk-node-u">${usage(s)}</span></button>`;
-        // "Bosqichlar"da guruh ichidagi tartib bosqichlar tartibida — chiziqlar kamroq kesishadi
-        const order = (list) => (mode === 'stages'
-            ? [...list].sort((p, q) => STAGES.findIndex((t) => t.k === p.stage) - STAGES.findIndex((t) => t.k === q.stage))
-            : list);
-        const col = (groups, cls) => `<div class="sk-map-col ${cls}">${groups.map((g) => `<div class="sk-map-g"><span class="sk-map-gl">${T(GROUPS[g])}</span>${order(inGroup(g)).map(node).join('')}</div>`).join('')}</div>`;
-        root.innerHTML = `<div class="sk-map m-${mode}">
-            <p class="sk-hint">${T(UI.hint[mode])}</p>
+        const col = (groups, cls) => `<div class="sk-map-col ${cls}">${groups.map((g) => `<div class="sk-map-g"><span class="sk-map-gl">${T(GROUPS[g])}</span>${inGroup(g).map(node).join('')}</div>`).join('')}</div>`;
+        root.innerHTML = `<div class="sk-map m-projects">
+            <p class="sk-hint">${T(UI.hint)}</p>
             <div class="sk-map-grid">
                 <svg class="sk-map-svg" aria-hidden="true"></svg>
                 ${col(['core', 'tools'], 'a')}
-                <div class="sk-map-col p"><span class="sk-map-gl">${spec.title}</span>${spec.hubs}</div>
+                <div class="sk-map-col p"><span class="sk-map-gl">${T(UI.projects)}</span>${PKEYS.map(hub).join('')}</div>
                 ${col(['shipped', 'learning'], 'b')}
             </div>
         </div>`;
@@ -192,7 +147,7 @@
         const svg = root.querySelector('.sk-map-svg');
         const NS = 'http://www.w3.org/2000/svg';
         const edges = [];
-        SKILLS.forEach((s) => spec.links(s).forEach((h) => {
+        SKILLS.forEach((s) => s.projects.forEach((h) => {
             const g = document.createElementNS(NS, 'g');
             g.setAttribute('class', 'sk-edge');
             g.style.cssText = brand(s);
@@ -257,7 +212,7 @@
             grid.classList.toggle('has-focus', !!f);
             const onS = new Set();
             const onH = new Set();
-            if (f && f.s) { onS.add(f.s); spec.links(byId[f.s]).forEach((h) => onH.add(h)); }
+            if (f && f.s) { onS.add(f.s); byId[f.s].projects.forEach((h) => onH.add(h)); }
             if (f && f.h) { onH.add(f.h); edges.forEach((e) => { if (e.h === f.h) onS.add(e.s); }); }
             Object.entries(nodeEl).forEach(([id, n]) => n.classList.toggle('is-on', onS.has(id)));
             Object.entries(hubEl).forEach(([k, n]) => n.classList.toggle('is-on', onH.has(k)));
@@ -292,16 +247,16 @@
             if (t) { userFocus = true; setFocus(t); }
         });
         grid.addEventListener('click', (e) => {
-            if (e.target.closest('[data-go]')) return;
             const t = target(e);
             if (!t) return;
+            // Loyiha kartasi: o'sha loyihani ochish (avvalgi "↓" tugmasining ishi)
+            if (t.h) { goToProject(t.h); return; }
             if (hoverMq.matches) { setFocus(t); return; }
             // Sensorli ekran: ikkinchi bosish tanlovni olib tashlaydi
             const off = same(t, focus) && userFocus;
             userFocus = !off;
             setFocus(off ? null : t);
         });
-        wireGo(grid);
 
         // Bo'sh turganda tasodifiy chiziq bo'ylab nur yuguradi
         let pulseT = 0;
@@ -343,15 +298,8 @@
         };
     }
 
-    // =============================================================== tanlagich
+    // =============================================================== boshqaruv
 
-    const VARIANTS = {
-        projects: (r) => buildMap(r, 'projects'),
-        stages: (r) => buildMap(r, 'stages'),
-    };
-    const STORE_KEY = 'skillsMapCenter';
-    const buttons = [...switcher.querySelectorAll('.sk-pick')];
-    let current = '';
     let inst = null;
     let visible = false;
 
@@ -362,33 +310,20 @@
         if (on) inst.start();
         else inst.stop();
     }
-    function mount(name) {
+    function mount() {
         if (inst) { inst.stop(); inst.destroy(); inst = null; }
         stage.innerHTML = '';
-        stage.className = `sk-stage sk-v-${name}`;
-        // Har safar yangi idish: eski variantning tinglovchilari u bilan birga yo'qoladi
+        stage.className = 'sk-stage sk-v-projects';
+        // Har safar yangi idish: eski tinglovchilar u bilan birga yo'qoladi
         const host = document.createElement('div');
         host.className = 'sk-host';
         stage.appendChild(host);
-        inst = VARIANTS[name](host);
+        inst = buildMap(host);
         run();
     }
-    function select(name) {
-        if (!VARIANTS[name]) name = 'projects';
-        current = name;
-        buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pick === name)));
-        try { localStorage.setItem(STORE_KEY, name); } catch { /* maxfiy rejim */ }
-        try {
-            const u = new URL(location.href);
-            u.searchParams.set('skills', name);
-            history.replaceState(history.state, '', u);
-        } catch { /* file:// */ }
-        mount(name);
-    }
-    buttons.forEach((b) => b.addEventListener('click', () => { if (b.dataset.pick !== current) select(b.dataset.pick); }));
 
-    // Til almashsa tanlangan variant shu tilda qayta quriladi
-    new MutationObserver(() => { if (current) mount(current); })
+    // Til almashsa xarita shu tilda qayta quriladi
+    new MutationObserver(mount)
         .observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 
     new IntersectionObserver((entries) => {
@@ -405,18 +340,9 @@
         setTimeout(() => inst && inst.focusSkill(id), reduced() ? 0 : 500);
     });
 
-    // Projects bo'limidagi "Skills'dagi bosqichlar" tugmasi
-    document.addEventListener('portfolio:skills-view', (e) => {
-        const v = e.detail && e.detail.view;
-        if (!VARIANTS[v]) return;
-        if (v !== current) select(v);
-        document.getElementById('skills').scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' });
-    });
 
     // projects.js shu ma'lumotdan foydalanadi (bir joyda tursin)
-    window.portfolioStack = { SKILLS, PROJECTS, STAGES, byId };
+    window.portfolioStack = { SKILLS, PROJECTS, byId };
 
-    let wanted = new URLSearchParams(location.search).get('skills');
-    if (!wanted) { try { wanted = localStorage.getItem(STORE_KEY); } catch { /* maxfiy rejim */ } }
-    select(wanted || 'projects');
+    mount();
 })();
