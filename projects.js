@@ -204,10 +204,13 @@
                     return true;
                 });
 
-                A.add(cover.animate([
-                    { clipPath: 'circle(0% at 50% 46%)', filter: 'brightness(1.8)', transform: 'scale(.92)' },
-                    { clipPath: 'circle(75% at 50% 46%)', filter: 'brightness(1)', transform: 'scale(1)' },
-                ], { duration: 820, delay: hit - 60, fill: 'both', easing: 'cubic-bezier(.2,.7,.2,1)' }));
+                // Card markazdagi nuqtadan butunligicha kattalashib chiqadi (biroz o'tib, joyiga qaytadi)
+                const grow = A.add(cover.animate([
+                    { transform: 'scale(.06)', opacity: 0, filter: 'brightness(1.8)', easing: 'cubic-bezier(.2,.8,.25,1)' },
+                    { offset: 0.65, transform: 'scale(1.03)', opacity: 1, filter: 'brightness(1.15)', easing: 'ease-in-out' },
+                    { transform: 'scale(1)', opacity: 1, filter: 'brightness(1)' },
+                ], { duration: 900, delay: hit - 80, fill: 'both' }));
+                grow.onfinish = () => grow.cancel();
 
                 // Qo'shilgan belgilar markazdan qayta chiqadi: avval aylana bo'lib ochiladi, keyin rasm ostiga tushadi
                 const thEnd = theta(hit);
