@@ -1754,6 +1754,67 @@ textarea.form-input {
     touch-action: pan-y;
 }
 
+/* Logotiplar ostidagi nuqtalar: hozirgisi cho'zilib, logotip rangida to'lib boradi (hero-visuals.js) */
+.hv-dots {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 0.25rem;
+}
+
+/* Tugma — barmoq uchun kattaroq maydon; ko'rinadigan nuqta ichidagi .hv-pill */
+.hv-dot {
+    display: grid;
+    place-items: center;
+    height: 28px;
+    padding: 0 4px;
+    border: 0;
+    background: none;
+    cursor: pointer;
+}
+
+.hv-pill {
+    position: relative;
+    display: block;
+    width: 8px;
+    height: 8px;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--text-color) 16%, transparent);
+    overflow: hidden;
+    transition: width 0.35s ease, background-color 0.2s ease;
+}
+
+.hv-dot:hover .hv-pill {
+    background: color-mix(in srgb, var(--text-color) 32%, transparent);
+}
+
+.hv-dot:focus-visible {
+    outline: none;
+}
+
+.hv-dot:focus-visible .hv-pill {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+.hv-dot.is-on .hv-pill {
+    width: 30px;
+}
+
+.hv-pill i {
+    position: absolute;
+    inset: 0;
+    background: var(--hv-c, var(--accent));
+    transform: scaleX(0);
+    transform-origin: left center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hv-pill {
+        transition: none;
+    }
+}
+
 /* ====================================================
    SKILLS — ko'nikmalar xaritasi (skills.js)
    ==================================================== */
