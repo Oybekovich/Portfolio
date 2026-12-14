@@ -10,14 +10,15 @@ Olimboyev A'lobek Oybekovichning shaxsiy portfolio sayti: loyihalar, sertifikatl
 | `style.css` | Hamma uslublar |
 | `script.js` | Til, mavzu, menyu, animatsiyalar va aloqa formasi |
 | `hero-visuals.js` | About'ning o'ng tomonidagi vizual: texnologiya logotiplari (HTML5, CSS3, JS, Tailwind, Git, Supabase) yumaloq nuqtalardan — logotip 3D burilib, suzib turadi; almashganda sochilib, nuqtalar keyingisiga yig'iladi. Kursor — "qora tuynuk": nuqtalar chetga itarilib, prujinadek qaytadi; bosib turilsa tortadi, qo'yib yuborilsa sochadi. Logotiplar: Simple Icons (CC0) |
-| `skills.js` | "Skills" bo'limi: ko'nikmalar xaritasi — chap va o'ngda ko'nikmalar, o'rtada markaz, chiziqlar bilan ulangan. Markaz uchun 5 variant va tanlagich: 1 Loyihalar; 2 Yadro (o'rtada men + tanlangan ko'nikma tafsiloti); 3 Bosqichlar (Interfeys → Mantiq → Ma'lumot → Platforma → Ishga tushirish → AI); 4 Kod oynasi (har ko'nikmadan kod namunasi); 5 Orbita. Ko'nikma → loyiha bog'lanishi `SKILLS` ro'yxatida (loyiha kartalaridagi teglar asosida). Tanlov `localStorage` va `?skills=<nom>` da saqlanadi; egasi bittasini tanlagach qolganlari olib tashlanadi |
+| `skills.js` | "Skills" bo'limi: ko'nikmalar xaritasi — chap va o'ngda ko'nikmalar, o'rtada markaz, chiziqlar bilan ulangan. Markaz uchun 2 variant: 1 Loyihalar; 2 Bosqichlar (Interfeys → Mantiq → Ma'lumot → Platforma → Ishga tushirish → AI). Ko'nikma → loyiha bog'lanishi `SKILLS` ro'yxatida. Tanlov `localStorage` va `?skills=<nom>` da saqlanadi. Ma'lumotni `window.portfolioStack` orqali `projects.js` ga beradi |
+| `projects.js` | "Projects" bo'limi: loyiha tanlanganda texnologiyalari birlashib loyihani hosil qiladi. 4 variant va tanlagich: 1 Birlashish; 2 Yulduz turkumi; 3 Qatlamlar (Skills'dagi bosqichlar bo'yicha); 4 Formula; 0 Hozirgi (eski kartalar). Matn, rasm va havola `index.html` dagi kartalardan o'qiladi; har loyihaning texnologiyalari `STACKS` da. Skills bilan bog'langan: texnologiya bosilsa xaritada yonadi, xaritadagi "↓" shu yerda loyihani ochadi. Tanlov `?projects=<nom>` va `localStorage` da; egasi bittasini tanlagach qolganlari olib tashlanadi |
 | `certs.js` | Sertifikatlar karuseli (3D coverflow): ro'yxat (`CERTS`), avtomatik o'tish (3 s; sichqoncha ustida, klaviatura fokusida, bo'lim ekranda bo'lmaganda va lightbox ochiqligida pauza), strelkalar, nuqtalar, surish (swipe), sensorli panelda ikki barmoq / Shift+g'ildirak, ←/→ va lightbox (sertifikat karuseldan kattalashib uchib chiqadi, atrofida karta yoyiladi, yozuvlar birin-ketin chiqadi; yopilganda joyiga qaytadi) |
 | `api/contact.js` | Vercel serverless funksiyasi: aloqa formasidan kelgan xabarni Telegram botga yuboradi |
 | `cv.html`, `cv.pdf` | Rezyume |
 | `certs/` | Sertifikat rasmlari (WebP) |
 | `projects/` | Loyiha kartalaridagi muqovalar: `<loyiha>-<til>-<640\|1280>.webp` — sarlavha, asosiy imkoniyatlar va haqiqiy ilova ekranlari; til almashganda rasm ham almashadi (`script.js`) |
 | `tools/covers/` | Muqovalarni yasovchi shablon (`cover.html`) va skript (`render.cjs`). Saytga joylanmaydi (`.vercelignore`) |
-| `icons/stack.svg` | "Skills" bo'limidagi texnologiya belgilari, HTML5/CSS3/JS/Tailwind/Sass/Git/Kotlin/Android ham (SVG sprayt: Simple Icons — CC0, Lucide — ISC) |
+| `icons/stack.svg` | "Skills" va "Projects" bo'limlaridagi texnologiya belgilari, HTML5/CSS3/JS/Tailwind/Sass/Git/Kotlin/Android/Jetpack Compose ham (SVG sprayt: Simple Icons — CC0, Lucide — ISC) |
 
 Build bosqichi yo'q: oddiy statik fayllar va bitta serverless funksiya.
 

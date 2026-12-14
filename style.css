@@ -1818,7 +1818,6 @@ textarea.form-input {
 .sk-stage {
     --ink-mix: #fff;
     --tile-line: var(--border-color);
-    --code-bg: #0f1117;
     position: relative;
 }
 
@@ -1912,12 +1911,7 @@ body:not(.dark) .sk-stage { --ink-mix: #000; }
     column-gap: clamp(3rem, 8vw, 7rem);
 }
 
-.m-core .sk-map-grid { grid-template-columns: minmax(0, 1fr) minmax(15rem, 17rem) minmax(0, 1fr); }
 .m-stages .sk-map-grid { grid-template-columns: minmax(0, 1fr) minmax(13rem, 16rem) minmax(0, 1fr); }
-.m-code .sk-map-grid {
-    grid-template-columns: minmax(0, 1fr) minmax(19rem, 23rem) minmax(0, 1fr);
-    column-gap: clamp(2.5rem, 5vw, 5rem);
-}
 
 .sk-map-svg { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
 .sk-map-col { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 1rem; }
@@ -2000,110 +1994,7 @@ body:not(.dark) .sk-stage { --ink-mix: #000; }
 
 .sk-pnode-go:hover { background: var(--accent); color: #fff !important; }
 
-/* ---------- 2 Yadro va 5 Orbita markazi ---------- */
-@property --sk-a {
-    syntax: '<angle>';
-    inherits: false;
-    initial-value: 0deg;
-}
-
-.sk-core {
-    min-height: 19rem;
-    display: grid;
-    place-items: center;
-    padding: 1.4rem 1.1rem;
-    border-radius: 1.4rem;
-    background:
-        radial-gradient(120% 80% at 50% 0%, color-mix(in oklab, var(--accent) 10%, transparent), transparent 70%),
-        var(--bg-color);
-}
-
-/* Chetida aylanuvchi nur */
-.sk-core-ring {
-    position: absolute;
-    inset: -1px;
-    border-radius: inherit;
-    padding: 1.5px;
-    background: conic-gradient(from var(--sk-a), transparent 0 62%, var(--accent) 80%, transparent 92%);
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-    animation: skSpin 6s linear infinite;
-    pointer-events: none;
-}
-
-@keyframes skSpin { to { --sk-a: 360deg; } }
-
-.sk-info { width: 100%; text-align: center; }
-.sk-info.in > * { animation: skIn 0.35s ease both; }
-
-.sk-info-me,
-.sk-info-skill {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.35rem;
-}
-
-.sk-me-av {
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: 4.2rem;
-    height: 4.2rem;
-    margin-bottom: 0.35rem;
-    border-radius: 50%;
-    background: linear-gradient(135deg, var(--accent), #fb923c 55%, #fdba74);
-    box-shadow: 0 0 40px -8px var(--accent);
-}
-
-.sk-me-av span { font-size: 1.7rem; font-weight: 800; color: #fff; }
-.sk-info-me b { font-size: 1.02rem; }
-.sk-info-me small,
-.sk-info-skill small { font-size: 0.75rem; color: var(--text-muted); }
-
-.sk-me-stats {
-    margin-top: 0.5rem;
-    padding: 0.3rem 0.7rem;
-    border-radius: 999px;
-    border: 1px solid var(--tile-line);
-    font-size: 0.74rem;
-    color: var(--text-muted);
-}
-
-.sk-me-stats b { color: var(--accent); }
-
-.sk-info-ico {
-    display: grid;
-    place-items: center;
-    width: 4.2rem;
-    height: 4.2rem;
-    margin-bottom: 0.35rem;
-    border-radius: 1.1rem;
-    border: 1px solid color-mix(in oklab, var(--ink) 45%, transparent);
-    background: color-mix(in oklab, var(--brand) 14%, transparent);
-    box-shadow: 0 0 40px -10px var(--brand);
-}
-
-.sk-info-ico .sk-ico { width: 2.3rem; height: 2.3rem; }
-.sk-info-n { font-size: 1.05rem; }
-
-.sk-info-p {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.3rem;
-    margin-top: 0.5rem;
-}
-
-.sk-info-empty {
-    margin: 0.4rem 0 0;
-    font-size: 0.76rem;
-    line-height: 1.5;
-    color: var(--text-muted);
-}
-
-/* ---------- 3 Bosqichlar ---------- */
+/* ---------- 2 Bosqichlar ---------- */
 .m-stages .sk-map-col.p { gap: 0.55rem; }
 
 .sk-stagecard {
@@ -2153,229 +2044,8 @@ body:not(.dark) .sk-stage { --ink-mix: #000; }
 .sk-stagecard.is-next { border-style: dashed; }
 .sk-stagecard.is-next .sk-stage-n { background: transparent; border: 1px dashed var(--accent); }
 
-/* ---------- 4 Kod oynasi ---------- */
-.sk-editor {
-    overflow: hidden;
-    border-radius: 0.9rem;
-    background: var(--code-bg);
-    border-color: color-mix(in oklab, var(--accent) 25%, var(--tile-line));
-    box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.6);
-    color: #e6e6e6;
-}
-
-.sk-ed-bar {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    padding: 0.55rem 0.75rem;
-    background: rgba(255, 255, 255, 0.04);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-}
-
-.sk-ed-bar i { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: #ff5f57; }
-.sk-ed-bar i:nth-child(2) { background: #febc2e; }
-.sk-ed-bar i:nth-child(3) { background: #28c840; }
-
-.sk-ed-tab {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    margin-left: 0.6rem;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.72rem;
-    color: #cfcfcf;
-}
-
-.sk-ed-tab .sk-ico { width: 0.95rem; height: 0.95rem; }
-
-.sk-ed-tag {
-    margin-left: auto;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.62rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: #8b8b8b;
-}
-
-.sk-ed-code {
-    margin: 0;
-    min-height: calc(7 * 1.65em + 1.6rem);
-    padding: 0.8rem 0.6rem 0.8rem 0;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.72rem;
-    line-height: 1.65;
-    white-space: pre;
-    overflow: hidden;
-}
-
-.sk-ed-l { display: block; animation: skType 0.25s ease both; animation-delay: calc(var(--i) * 70ms); }
-.sk-ed-l > i {
-    display: inline-block;
-    width: 2.2rem;
-    padding-right: 0.8rem;
-    text-align: right;
-    font-style: normal;
-    color: #5c6370;
-    user-select: none;
-}
-
-@keyframes skType {
-    from { opacity: 0; clip-path: inset(0 100% 0 0); }
-    to { opacity: 1; clip-path: inset(0 0 0 0); }
-}
-
-.sk-caret {
-    display: inline-block;
-    width: 0.5em;
-    height: 1.05em;
-    margin-left: 2.2rem;
-    vertical-align: -0.15em;
-    background: var(--accent);
-    animation: skBlink 1s steps(1) infinite;
-}
-
-@keyframes skBlink { 50% { opacity: 0; } }
-
-.sk-ed-foot {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.35rem;
-    min-height: 2.6rem;
-    padding: 0.5rem 0.75rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.07);
-    font-size: 0.72rem;
-    color: #9a9a9a;
-}
-
-.sk-ed-foot > span { margin-right: 0.2rem; }
-.sk-ed-foot .sk-plink { border-color: rgba(255, 255, 255, 0.15); color: #e6e6e6; }
-
-/* Kod ranglari (oyna doim qorong'i) */
-.k-t { color: #ff8a4c; }
-.k-a { color: #6cb6ff; }
-.k-s { color: #7ee787; }
-.k-n { color: #f778ba; }
-.k-f { color: #ffd866; }
-.k-v { color: #d2a8ff; }
-.k-c { color: #6a737d; }
-
-/* ---------- 5 Orbita ---------- */
-.sk-orb-stage {
-    --S: 760px;
-    position: relative;
-    max-width: 100%;
-    margin: 0 auto;
-}
-
-.sk-orb-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.sk-orb-ring { fill: none; stroke: var(--tile-line); stroke-width: 1; stroke-dasharray: 3 6; }
-.sk-orb-spoke { stroke: var(--ink); stroke-width: 1; opacity: 0.16; transition: opacity 0.3s, stroke-width 0.3s; }
-.sk-orb-spoke.is-on { opacity: 0.9; stroke-width: 2; }
-.has-focus .sk-orb-spoke:not(.is-on) { opacity: 0.05; }
-
-.sk-orb-hub {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    z-index: 1;
-    width: calc(var(--S) * 0.34);
-    aspect-ratio: 1;
-    translate: -50% -50%;
-    display: grid;
-    place-items: center;
-    padding: calc(var(--S) * 0.03);
-    border-radius: 50%;
-    border: 1px solid var(--tile-line);
-    background:
-        radial-gradient(closest-side, color-mix(in oklab, var(--accent) 12%, transparent), transparent),
-        var(--bg-color);
-}
-
-.sk-orb-hub .sk-me-av,
-.sk-orb-hub .sk-info-ico { width: 3.4rem; height: 3.4rem; }
-.sk-orb-hub .sk-info-ico .sk-ico { width: 1.9rem; height: 1.9rem; }
-.sk-orb-hub .sk-me-av span { font-size: 1.4rem; }
-.sk-orb-hub .sk-info-p .sk-plink { font-size: 0.68rem !important; padding: 0.18rem 0.45rem; }
-.sk-orb-hub .sk-info-empty { font-size: 0.7rem; }
-
-.sk-orb-node {
-    position: absolute;
-    left: 0;
-    top: 0;
-    z-index: 2;
-    translate: -50% -50%;
-    padding: 0;
-    border: 0;
-    background: none;
-    cursor: pointer;
-    transition: opacity 0.3s;
-}
-
-.sk-orb-dot {
-    display: grid;
-    place-items: center;
-    width: 2.7rem;
-    height: 2.7rem;
-    border-radius: 50%;
-    border: 1px solid var(--tile-line);
-    background: var(--bg-color);
-    transition: border-color 0.3s, box-shadow 0.3s, scale 0.3s;
-}
-
-.sk-orb-l {
-    position: absolute;
-    left: 50%;
-    top: 100%;
-    translate: -50% 0.3rem;
-    font-size: 0.72rem;
-    font-weight: 600;
-    white-space: nowrap;
-    color: var(--text-muted);
-    transition: color 0.3s;
-}
-
-.sk-orb-node:hover .sk-orb-dot,
-.sk-orb-node.is-on .sk-orb-dot {
-    border-color: var(--ink);
-    box-shadow: 0 0 0 3px color-mix(in oklab, var(--brand) 22%, transparent), 0 0 26px -6px var(--brand);
-    scale: 1.12;
-}
-
-.sk-orb-node.is-on .sk-orb-l { color: var(--text-color); }
-.has-focus .sk-orb-node:not(.is-on) { opacity: 0.45; }
-.sk-orb-stage.is-drawn .sk-orb-node { animation: skFade 0.6s ease both; }
-
-@keyframes skFade { from { opacity: 0; } }
-
-/* Kichik ekranda faqat belgilar; tafsilot pastdagi panelda */
-.sk-orb-panel { display: none; }
-.sk-orb-stage.is-small .sk-orb-l { display: none; }
-.sk-orb-stage.is-small .sk-orb-dot { width: 2.2rem; height: 2.2rem; }
-.sk-orb-stage.is-small .sk-orb-dot .sk-ico { width: 1.05rem; height: 1.05rem; }
-.sk-orb-stage.is-small .sk-orb-hub .sk-me-av,
-.sk-orb-stage.is-small .sk-orb-hub .sk-info-ico { width: 2.3rem; height: 2.3rem; margin-bottom: 0.1rem; }
-.sk-orb-stage.is-small .sk-orb-hub .sk-me-av span { font-size: 1rem; }
-.sk-orb-stage.is-small .sk-orb-hub .sk-info-ico .sk-ico { width: 1.3rem; height: 1.3rem; }
-.sk-orb-stage.is-small .sk-orb-hub b { font-size: 0.72rem; }
-.sk-orb-stage.is-small .sk-orb-hub small { font-size: 0.62rem; }
-.sk-orb-stage.is-small .sk-info-me,
-.sk-orb-stage.is-small .sk-info-skill { gap: 0.15rem; }
-.sk-orb-stage.is-small + .sk-orb-panel {
-    display: block;
-    min-height: 9rem;
-    margin-top: 1rem;
-    padding: 1rem;
-    border-radius: 1rem;
-    border: 1px solid var(--tile-line);
-}
-
-.sk-orb-panel .sk-me-av,
-.sk-orb-panel .sk-info-ico { display: none; }
-
 @media (max-width: 860px) {
     .sk-map-grid,
-    .m-core .sk-map-grid,
     .m-stages .sk-map-grid {
         grid-template-columns: minmax(0, 1fr) minmax(7.5rem, 9rem);
         grid-template-areas: "a p" "b p";
@@ -2399,34 +2069,605 @@ body:not(.dark) .sk-stage { --ink-mix: #000; }
     .sk-stage-t b { font-size: 0.78rem; }
     .sk-stage-t small,
     .sk-stage-c { display: none; }
-
-    /* Yadro va kod oynasi: markaz tepada yopishib turadi, ko'nikmalar ostida ikki ustun */
-    .m-single .sk-map-grid,
-    .m-code .sk-map-grid {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        grid-template-areas: "p p" "a b";
-        column-gap: 0.75rem;
-        row-gap: 2.5rem;
-    }
-
-    .m-single .sk-map-col.p {
-        position: sticky;
-        top: 4.75rem;
-        z-index: 3;
-    }
-
-    .m-single .sk-map-col.a .sk-map-g { align-items: stretch; }
-    .m-single .sk-node { width: 100%; }
-    .m-single .sk-edge:not(.is-on) { opacity: 0; }
-    .sk-core { min-height: 13.5rem; padding: 1rem; box-shadow: 0 20px 40px -24px rgba(0, 0, 0, 0.5); }
-    .sk-me-av, .sk-info-ico { width: 3.2rem; height: 3.2rem; }
-    .sk-me-av span { font-size: 1.3rem; }
-    .sk-info-ico .sk-ico { width: 1.8rem; height: 1.8rem; }
-    .sk-ed-code { min-height: calc(7 * 1.6em + 1.4rem); font-size: 0.68rem; line-height: 1.6; }
-    .sk-ed-l > i { width: 1.8rem; padding-right: 0.6rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .sk-stage *, .sk-stage *::before, .sk-stage *::after { animation: none !important; transition: none !important; }
     .sk-edge-base { stroke-dashoffset: 0; }
+}
+
+/* ====================================================
+   PROJECTS — loyiha ko'rinishlari (projects.js)
+   ==================================================== */
+.projects-grid[hidden],
+.pf-stage[hidden] { display: none !important; }
+
+.pf-stage {
+    --ink-mix: #fff;
+    --line: var(--border-color);
+    position: relative;
+}
+
+body:not(.dark) .pf-stage { --ink-mix: #000; }
+.pf-stage [style*="--brand"] { --ink: color-mix(in oklab, var(--brand) 80%, var(--ink-mix)); }
+.pf-stage.is-paused *,
+.pf-stage.is-paused *::before,
+.pf-stage.is-paused *::after { animation-play-state: paused !important; }
+:where(.pf-stage) button { font: inherit; color: inherit; }
+.pf-stage :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.pf-ico { width: 1.15rem; height: 1.15rem; flex: none; color: var(--ink, currentColor); }
+
+/* Loyiha tanlash */
+.pf-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.6rem;
+}
+
+.pf-tab {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.25rem 0.7rem;
+    padding: 0.75rem 0.85rem;
+    border-radius: 1rem;
+    border: 1px solid var(--line);
+    background: var(--card-bg);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.25s, background-color 0.25s, transform 0.25s;
+}
+
+.pf-tab:hover { border-color: color-mix(in oklab, var(--accent) 50%, var(--line)); transform: translateY(-2px); }
+.pf-tab-n { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.75rem; font-weight: 700; color: var(--text-muted); }
+.pf-tab-t { display: flex; flex-direction: column; min-width: 0; }
+.pf-tab-t b { font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pf-tab-t small { font-size: 0.7rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pf-tab-dots { grid-column: 2; display: flex; gap: 0.25rem; margin-top: 0.2rem; }
+.pf-tab-dots i { width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--ink); opacity: 0.85; }
+
+.pf-tab[aria-selected="true"] {
+    border-color: var(--accent);
+    background: color-mix(in oklab, var(--accent) 10%, var(--card-bg));
+    box-shadow: 0 12px 30px -18px var(--accent);
+}
+
+.pf-tab[aria-selected="true"] .pf-tab-n { color: var(--accent); }
+
+.pf-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+    margin-top: 2rem;
+}
+
+.pf-visual { position: relative; min-width: 0; }
+
+/* Ma'lumot */
+.pf-info { display: flex; flex-direction: column; align-items: flex-start; gap: 0.8rem; min-width: 0; }
+.pf-info.in > * { animation: pfUp 0.45s ease both; }
+.pf-info.in > :nth-child(2) { animation-delay: 0.05s; }
+.pf-info.in > :nth-child(3) { animation-delay: 0.1s; }
+.pf-info.in > :nth-child(n+4) { animation-delay: 0.15s; }
+
+@keyframes pfUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+}
+
+.pf-count,
+.pf-label {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.pf-count { color: var(--accent); font-weight: 700; }
+.pf-head { display: flex; align-items: center; gap: 0.9rem; }
+.pf-head .project-icon { display: grid; place-items: center; }
+.pf-head .project-icon svg { width: 1.5rem; height: 1.5rem; }
+.pf-title { font-size: 1.6rem; font-weight: 700; line-height: 1.15; }
+.pf-kind { font-size: 0.85rem; color: var(--text-muted); }
+.pf-desc { color: var(--text-muted); line-height: 1.6; font-size: 0.95rem; }
+.pf-label { margin-top: 0.2rem; letter-spacing: 0.06em; text-transform: none; }
+.pf-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+
+.pf-chip,
+.pf-mini {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.38rem 0.65rem;
+    border-radius: 0.65rem;
+    border: 1px solid var(--line);
+    background: color-mix(in oklab, var(--brand) 8%, transparent);
+    font-size: 0.8rem !important;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.2s, background-color 0.2s, transform 0.2s;
+}
+
+.pf-chip .pf-ico { width: 1rem; height: 1rem; }
+.pf-chip:hover,
+.pf-mini:hover { border-color: var(--ink); background: color-mix(in oklab, var(--brand) 18%, transparent); transform: translateY(-1px); }
+.pf-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 0.4rem; }
+.pf-actions .btn svg { width: 1rem; height: 1rem; }
+
+.pf-replay {
+    padding: 0.4rem 0.6rem;
+    border: 0;
+    border-radius: 0.6rem;
+    background: transparent;
+    color: var(--text-muted) !important;
+    font-size: 0.82rem !important;
+    cursor: pointer;
+}
+
+.pf-replay:hover { color: var(--accent) !important; }
+
+/* Rasm (umumiy) */
+.pf-fx-cover img,
+.pf-ly-plane img,
+.pf-fm-card img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+}
+
+/* ---------- 1 Birlashish ---------- */
+.pf-fx { position: relative; aspect-ratio: 16 / 12; }
+
+.pf-fx-cover {
+    position: absolute;
+    left: 50%;
+    top: 46%;
+    width: 82%;
+    aspect-ratio: 16 / 10;
+    translate: -50% -50%;
+    border-radius: 1rem;
+    border: 1px solid var(--line);
+    overflow: hidden;
+    background: rgba(0, 0, 0, 0.25);
+    box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.6), 0 0 80px -30px var(--accent);
+}
+
+.pf-fx-badges {
+    position: absolute;
+    left: 50%;
+    top: 80%;
+    translate: -50% -50%;
+    z-index: 2;
+    display: flex;
+    gap: 0.4rem;
+}
+
+.pf-badge {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border-radius: 0.8rem;
+    border: 1px solid color-mix(in oklab, var(--ink) 40%, var(--line));
+    background: var(--bg-color);
+    box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.6), 0 0 18px -8px var(--brand);
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.pf-badge span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.pf-badge .pf-ico { width: 1.3rem; height: 1.3rem; }
+.pf-badge:hover { transform: translateY(-3px); box-shadow: 0 0 0 3px color-mix(in oklab, var(--brand) 25%, transparent), 0 0 24px -6px var(--brand); }
+
+.pf-fx-tiles { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+
+.pf-fx-t {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    margin: -1.5rem 0 0 -1.5rem;
+    border-radius: 0.9rem;
+    border: 1px solid color-mix(in oklab, var(--ink) 50%, transparent);
+    background: var(--bg-color);
+    box-shadow: 0 0 26px -6px var(--brand);
+    opacity: 0;
+}
+
+.pf-fx-t .pf-ico { width: 1.6rem; height: 1.6rem; }
+
+.pf-fx-ring,
+.pf-fx-flash {
+    position: absolute;
+    left: 50%;
+    top: 46%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.pf-fx-ring { width: 45%; border: 1px dashed color-mix(in oklab, var(--accent) 70%, transparent); }
+.pf-fx-flash { z-index: 2; width: 40%; filter: blur(22px); mix-blend-mode: screen; }
+body:not(.dark) .pf-fx-flash { mix-blend-mode: normal; }
+
+/* ---------- 2 Yulduz turkumi ---------- */
+.pf-sky {
+    position: relative;
+    aspect-ratio: 16 / 12;
+    border-radius: 1.25rem;
+    overflow: hidden;
+    color: #fff;
+    background:
+        radial-gradient(60% 50% at 50% 45%, rgba(249, 115, 22, 0.12), transparent 70%),
+        radial-gradient(120% 90% at 50% 0%, #1b2140, #0b0d1a 70%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.pf-sky-dust {
+    position: absolute;
+    inset: 0;
+    background-image:
+        radial-gradient(1px 1px at 12% 18%, #fff, transparent),
+        radial-gradient(1px 1px at 28% 72%, #fff, transparent),
+        radial-gradient(1.5px 1.5px at 46% 12%, #fff, transparent),
+        radial-gradient(1px 1px at 64% 82%, #fff, transparent),
+        radial-gradient(1px 1px at 82% 30%, #fff, transparent),
+        radial-gradient(1.5px 1.5px at 90% 64%, #fff, transparent),
+        radial-gradient(1px 1px at 6% 52%, #fff, transparent),
+        radial-gradient(1px 1px at 36% 40%, #fff, transparent),
+        radial-gradient(1px 1px at 72% 52%, #fff, transparent),
+        radial-gradient(1px 1px at 56% 34%, #fff, transparent),
+        radial-gradient(1px 1px at 20% 90%, #fff, transparent),
+        radial-gradient(1px 1px at 94% 92%, #fff, transparent);
+    opacity: 0.55;
+    animation: pfTwinkle 4s ease-in-out infinite alternate;
+}
+
+@keyframes pfTwinkle { to { opacity: 0.25; } }
+
+.pf-sky-svg { position: absolute; overflow: visible; pointer-events: none; }
+
+.pf-sky-path,
+.pf-sky-deco {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.75);
+    stroke-width: var(--sw, 0.4);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+}
+
+.pf-sky.is-drawn .pf-sky-path { stroke-dashoffset: 0; transition: stroke-dashoffset 1.6s ease 0.5s; }
+.pf-sky-deco { stroke: rgba(255, 255, 255, 0.45); stroke-dasharray: 0.012 0.02; stroke-dashoffset: 0; opacity: 0; }
+.pf-sky.is-drawn .pf-sky-deco { opacity: 1; transition: opacity 0.8s ease 1.6s; }
+
+.pf-star {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 1;
+    padding: 0;
+    border: 0;
+    background: none;
+    translate: -50% -50%;
+    opacity: 0.35;
+    cursor: pointer;
+    transition: transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.6s;
+}
+
+.pf-star-dot {
+    display: grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: #12162b;
+    scale: 0.7;
+    transition: scale 0.6s, box-shadow 0.6s, border-color 0.6s;
+}
+
+.pf-star .pf-ico { --ink: color-mix(in oklab, var(--brand) 75%, #fff); width: 1.2rem; height: 1.2rem; }
+
+.pf-star-l {
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    translate: -50% 0.3rem;
+    font-size: 0.68rem;
+    font-weight: 600;
+    white-space: nowrap;
+    color: rgba(255, 255, 255, 0.85);
+    opacity: 0;
+    transition: opacity 0.5s;
+}
+
+.pf-star.is-on { opacity: 1; z-index: 2; }
+.pf-star.is-on .pf-star-dot {
+    scale: 1;
+    border-color: color-mix(in oklab, var(--brand) 70%, #fff);
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--brand) 18%, transparent), 0 0 30px 2px color-mix(in oklab, var(--brand) 55%, transparent);
+}
+
+.pf-star.is-on .pf-star-l { opacity: 1; transition-delay: 1s; }
+.pf-star:hover { opacity: 1; }
+.pf-star:hover .pf-star-dot { scale: 1.1; }
+
+.pf-sky-name {
+    position: absolute;
+    left: 50%;
+    translate: -50% 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.pf-sky.is-drawn .pf-sky-name { animation: pfFade 1s ease 1.4s both; }
+.pf-sky.no-anim *,
+.pf-sky.no-anim .pf-sky-name { transition: none !important; animation: none !important; }
+
+@keyframes pfFade { from { opacity: 0; letter-spacing: 0.8em; } }
+
+/* ---------- 3 Qatlamlar ---------- */
+.pf-ly-box { display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+
+.pf-ly-stack {
+    --gap: 3.9rem;
+    --ph: 7rem;
+    position: relative;
+    width: 100%;
+    margin-top: 2.5rem;
+    height: calc(var(--gap) * (var(--n) - 1) + var(--ph));
+}
+
+.pf-ly {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(var(--i) * var(--gap));
+    z-index: var(--r);
+    height: var(--ph);
+    display: flex;
+    align-items: center;
+    transition: translate 0.3s;
+}
+
+.pf-ly-plane {
+    position: relative;
+    flex: none;
+    width: 40%;
+    aspect-ratio: 16 / 10;
+    margin-left: 6%;
+    border-radius: 0.9rem;
+    border: 1px solid color-mix(in oklab, var(--accent) 35%, var(--line));
+    background:
+        linear-gradient(135deg, color-mix(in oklab, var(--accent) 14%, transparent), transparent 60%),
+        var(--card-bg);
+    backdrop-filter: blur(6px);
+    transform: rotateX(58deg) rotateZ(-42deg);
+    box-shadow: -14px 14px 0 -2px color-mix(in oklab, var(--accent) 10%, transparent), -30px 30px 40px -10px rgba(0, 0, 0, 0.45);
+    overflow: hidden;
+}
+
+.pf-ly.is-cover .pf-ly-plane { border-color: var(--accent); background: rgba(0, 0, 0, 0.3); }
+
+.pf-ly-decals {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-wrap: wrap-reverse;
+    align-content: flex-start;
+    justify-content: flex-start;
+    gap: 0.5rem;
+    padding: 0.7rem;
+}
+
+.pf-ly-dec {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 0.8rem;
+    border: 1px solid color-mix(in oklab, var(--ink) 45%, transparent);
+    background: color-mix(in oklab, var(--brand) 16%, var(--bg-color));
+}
+
+.pf-ly-dec .pf-ico { width: 1.7rem; height: 1.7rem; }
+
+.pf-ly-lab {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding-left: 2.2rem;
+}
+
+.pf-ly-lab::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 1.8rem;
+    border-top: 1px dashed color-mix(in oklab, var(--accent) 60%, transparent);
+}
+
+.pf-ly-n {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 1.8rem;
+    height: 1.8rem;
+    border-radius: 0.55rem;
+    background: color-mix(in oklab, var(--accent) 14%, transparent);
+    color: var(--accent);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+}
+
+.pf-ly-t { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
+.pf-ly-t b { font-size: 0.9rem; }
+.pf-ly-t small { font-size: 0.72rem; color: var(--text-muted); }
+.pf-ly-chips { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.pf-mini { padding: 0.2rem 0.45rem; border-radius: 0.5rem; font-size: 0.7rem !important; }
+.pf-mini .pf-ico { width: 0.85rem; height: 0.85rem; }
+.pf-ly:hover { translate: 0 -5px; }
+.pf-ly:hover .pf-ly-plane { border-color: var(--accent); }
+
+.pf-ly-stack.is-build .pf-ly { animation: pfDrop 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--r) * 160ms); }
+.pf-ly-stack.is-build .pf-ly.is-cover { animation-name: pfLand; }
+
+@keyframes pfDrop {
+    from { opacity: 0; transform: translateY(46px); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes pfLand {
+    0% { opacity: 0; transform: translateY(-70px); }
+    70% { opacity: 1; transform: translateY(4px); }
+    100% { opacity: 1; transform: none; }
+}
+
+.pf-ly-link {
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: transparent;
+    font-size: 0.78rem !important;
+    color: var(--text-muted) !important;
+    cursor: pointer;
+}
+
+.pf-ly-link:hover { border-color: var(--accent); color: var(--accent) !important; }
+
+/* ---------- 4 Formula ---------- */
+.pf-fm { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1.2rem; }
+
+.pf-fm-eq {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem 0.45rem;
+}
+
+.pf-fm-t {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.5rem 0.8rem;
+    border-radius: 0.8rem;
+    border: 1px solid color-mix(in oklab, var(--ink) 35%, var(--line));
+    background: color-mix(in oklab, var(--brand) 10%, var(--card-bg));
+    font-size: 0.88rem !important;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s, border-color 0.2s;
+}
+
+.pf-fm-t:hover { transform: translateY(-2px); border-color: var(--ink); }
+.pf-fm-op { font-size: 1.4rem; font-weight: 800; color: var(--accent); }
+.pf-fm-op.is-eq { flex-basis: 100%; text-align: center; line-height: 1; font-size: 1.8rem; }
+.pf-fm-res { width: 76%; }
+
+.pf-fm-card {
+    border-radius: 1rem;
+    border: 1px solid color-mix(in oklab, var(--accent) 45%, var(--line));
+    overflow: hidden;
+    background: var(--card-bg);
+}
+
+.pf-fm-card img { aspect-ratio: 16 / 9; height: auto; }
+
+.pf-fm-name {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.7rem 0.9rem;
+    border-top: 1px solid var(--line);
+    color: var(--accent);
+}
+
+.pf-fm-name svg { width: 1.2rem; height: 1.2rem; }
+.pf-fm-name b { color: var(--text-color); font-size: 0.95rem; }
+
+.pf-fm.is-play .pf-fm-t,
+.pf-fm.is-play .pf-fm-op { animation: pfPop 0.45s cubic-bezier(0.2, 0.8, 0.2, 1.3) both; animation-delay: calc(var(--i) * 110ms); }
+.pf-fm.is-play .pf-fm-res { animation: pfRise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i) * 110ms); }
+
+@keyframes pfPop { from { opacity: 0; transform: scale(0.4); } }
+@keyframes pfRise { from { opacity: 0; transform: translateY(20px) scale(0.94); } }
+
+.pf-fm-spark {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 3;
+    width: 0.7rem;
+    height: 0.7rem;
+    margin: -0.35rem 0 0 -0.35rem;
+    border-radius: 50%;
+    background: var(--ink);
+    box-shadow: 0 0 14px 3px var(--brand);
+    pointer-events: none;
+    opacity: 0;
+}
+
+@media (max-width: 860px) {
+    .pf-tabs {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+        margin: 0 -1rem;
+        padding: 0.2rem 1rem 0.4rem;
+    }
+
+    .pf-tabs::-webkit-scrollbar { display: none; }
+    .pf-tab { flex: 0 0 auto; width: 12.5rem; scroll-snap-align: start; }
+    .pf-body { grid-template-columns: minmax(0, 1fr); margin-top: 1.25rem; }
+    .pf-title { font-size: 1.35rem; }
+    .pf-ly-stack { --gap: 3.3rem; --ph: 5.6rem; margin-top: 1.8rem; }
+    .pf-ly-plane { width: 42%; margin-left: 4%; }
+    .pf-ly-dec { width: 2.2rem; height: 2.2rem; }
+    .pf-ly-dec .pf-ico { width: 1.25rem; height: 1.25rem; }
+    .pf-ly-lab { padding-left: 1.4rem; gap: 0.4rem; }
+    .pf-ly-lab::before { width: 1.1rem; }
+    .pf-ly-n { width: 1.5rem; height: 1.5rem; font-size: 0.62rem; }
+    .pf-ly-t b { font-size: 0.8rem; }
+    .pf-ly-t { gap: 0.2rem; }
+    .pf-ly-chips { flex-wrap: nowrap; gap: 0.2rem; }
+    .pf-mini { padding: 0.2rem; }
+    .pf-mini span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .pf-sky { aspect-ratio: 1 / 1.05; }
+    .pf-star-dot { width: 2rem; height: 2rem; }
+    .pf-star .pf-ico { width: 1rem; height: 1rem; }
+    .pf-star-l { font-size: 0.6rem; }
+    .pf-badge { width: 2.1rem; height: 2.1rem; border-radius: 0.65rem; }
+    .pf-badge .pf-ico { width: 1.1rem; height: 1.1rem; }
+    .pf-fx-t { width: 2.5rem; height: 2.5rem; margin: -1.25rem 0 0 -1.25rem; }
+    .pf-fm-t { padding: 0.4rem 0.6rem; font-size: 0.78rem !important; }
+    .pf-fm-res { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pf-stage *, .pf-stage *::before, .pf-stage *::after { animation: none !important; transition: none !important; }
 }
