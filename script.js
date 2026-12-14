@@ -18,7 +18,6 @@ themeToggle.addEventListener('click', () => {
 
 // --- Language Management ---
 const langBtns = document.querySelectorAll('.lang-btn');
-const langTexts = document.querySelectorAll('.lang-text');
 const phTexts = document.querySelectorAll('[data-ph-en]');
 const langPill = document.getElementById('lang-pill');
 const projectCovers = document.querySelectorAll('img[data-cover]');
@@ -28,7 +27,8 @@ const projectCovers = document.querySelectorAll('img[data-cover]');
 function setLanguage(lang, instant = false) {
     // HTML allaqachon inglizcha — ochilishda 'en' bo'lsa matnlarni qayta yozish shart emas
     const needsText = !(instant && lang === 'en');
-    if (needsText) langTexts.forEach(el => {
+    // Har safar qaytadan topiladi: sertifikatlar karuseli keyinroq quriladi (certs.js)
+    if (needsText) document.querySelectorAll('.lang-text').forEach(el => {
         const textObject = el.dataset;
         if (textObject[lang]) {
             // For elements that might have icons inside, we just safely change textContent.

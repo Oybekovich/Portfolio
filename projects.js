@@ -325,7 +325,7 @@
 
     // Skills'dagi loyiha kartasi bosilganda: shu yerga surib, o'sha loyihani ochish
     document.addEventListener('portfolio:project', (e) => {
-        if (!els) return;
+        if (!els) mount();
         e.preventDefault();
         const i = KEYS.indexOf(e.detail.key);
         section.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' });
@@ -333,7 +333,8 @@
         setTimeout(() => open(i, true), reduced() ? 0 : 450);
     });
 
-    new MutationObserver(mount)
+    // Til almashsa qayta quriladi (hali qurilmagan bo'lsa — keyin o'zi shu tilda quriladi)
+    new MutationObserver(() => { if (els) mount(); })
         .observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 
     new IntersectionObserver((entries) => {
@@ -345,5 +346,12 @@
         }
     }, { threshold: 0.25 }).observe(stage);
 
-    mount();
+    // Bo'lim faqat ekranga yaqinlashganda quriladi (~1,5 ekran oldin): sahifa ochilishida
+    // asosiy oqim band bo'lmaydi (Lighthouse: Total Blocking Time). Shu paytgacha bo'lim bo'sh turadi.
+    const near = new IntersectionObserver((entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        near.disconnect();
+        if (!els) mount();
+    }, { rootMargin: '75% 0px' });
+    near.observe(section);
 })();

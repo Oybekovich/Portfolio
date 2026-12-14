@@ -273,6 +273,31 @@ body:not(.dark) .icon-sun {
     padding: 5rem 1.5rem;
 }
 
+/* Tezlik: ekrandan tashqaridagi bo'limlarni brauzer ko'ringuncha chizmaydi (layout/paint keyinga qoladi).
+   contain-intrinsic-size — chizilmagan bo'limning taxminiy balandligi (aylantirish chizig'i sakramasin);
+   "auto" — bir marta chizilgach haqiqiy balandligi eslab qolinadi. */
+main > .section,
+.footer {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 1000px;
+}
+#skills { contain-intrinsic-size: auto 1000px; }
+#certificates { contain-intrinsic-size: auto 760px; }
+#projects { contain-intrinsic-size: auto 1200px; }
+#contact { contain-intrinsic-size: auto 1100px; }
+.footer { contain-intrinsic-size: auto 170px; }
+@media (min-width: 768px) {
+    #projects { contain-intrinsic-size: auto 1350px; }
+    #contact { contain-intrinsic-size: auto 630px; }
+    .footer { contain-intrinsic-size: auto 115px; }
+}
+@media (min-width: 1200px) {
+    #skills { contain-intrinsic-size: auto 740px; }
+    #certificates { contain-intrinsic-size: auto 790px; }
+    #projects { contain-intrinsic-size: auto 850px; }
+    #contact { contain-intrinsic-size: auto 610px; }
+}
+
 .bg-alt {
     background-color: var(--bg-alt);
 }

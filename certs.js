@@ -4,8 +4,9 @@
 // ixtiyoriy kichigi cert-<nom>-400.webp), keyin quyidagi ro'yxatga bitta yozuv qo'shing.
 // Tartib — ro'yxatdagi tartib. Qolganini (kartalar, nuqtalar, 03/06) kod o'zi quradi.
 //
-// Bu fayl script.js dan OLDIN yuklanadi: kartalardagi .lang-text yozuvlari til
-// almashtirgichga shu tarzda tushadi.
+// Karusel bo'lim ekranga yaqinlashgandagina quriladi (sahifa ochilishida asosiy oqim band
+// bo'lmasin — Lighthouse: Total Blocking Time). Yozuvlar o'sha paytdagi tilda chiqadi,
+// keyingi til almashishlarini script.js o'zi yangilaydi (.lang-text).
 const CERTS = [
     {
         img: 'cert-js-beginners', w: 661, h: 523, thumb: true,
@@ -56,6 +57,15 @@ const CERT_TEXT = {
 (function () {
     const root = document.getElementById('cert-carousel');
     if (!root || !CERTS.length) return;
+    const near = new IntersectionObserver((entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        near.disconnect();
+        buildCertCarousel(root);
+    }, { rootMargin: '75% 0px' });
+    near.observe(root);
+})();
+
+function buildCertCarousel(root) {
 
     const stage = root.querySelector('.cf-stage');
     const dotsWrap = root.querySelector('.cf-dots');
@@ -72,7 +82,8 @@ const CERT_TEXT = {
     const small = (c) => (c.thumb ? `certs/${c.img}-400.webp` : full(c));
     const langSpan = (key) => {
         const t = CERT_TEXT[key];
-        return `<span class="lang-text" data-en="${t.en}" data-uz="${t.uz}" data-ru="${t.ru}">${t.en}</span>`;
+        const l = document.documentElement.lang;
+        return `<span class="lang-text" data-en="${t.en}" data-uz="${t.uz}" data-ru="${t.ru}">${t[l] || t.en}</span>`;
     };
     const esc = (s) => s.replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 
@@ -505,4 +516,4 @@ const CERT_TEXT = {
 
     layout();
     restartTimer(); // bo'lim ekranga chiqquncha pauzada turadi
-})();
+}
