@@ -938,6 +938,8 @@ body:not(.dark) .skill-bar-wrap {
 /* Lightbox */
 html.lb-open {
     overflow: hidden;
+    /* Scrollbar yo'qolganda sahifa yonga siljimasin (rasm aniq joyidan uchsin) */
+    scrollbar-gutter: stable;
 }
 
 .lb {
@@ -963,9 +965,8 @@ html.lb-open {
 }
 
 .lb::backdrop {
-    background: rgba(0, 0, 0, 0.72);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    /* blur yo'q: u har kadrda butun sahifani qayta xiralashtirib, animatsiyani qotirardi */
+    background: rgba(0, 0, 0, 0.8);
     animation: lb-fade-in 0.45s ease both;
 }
 

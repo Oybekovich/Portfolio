@@ -329,6 +329,7 @@ const CERT_TEXT = {
     let boxIndex = 0;
     let busy = false;    // ochilish/yopilish animatsiyasi ketmoqda
     let lifted = null;   // karuselda "ko'tarilgan" (yashiringan) karta
+    let openAnims = null; // ochilish animatsiyalari (hali ketayotgan bo'lsa)
 
     function fillLightbox(i) {
         boxIndex = ((i % n) + n) % n;
@@ -362,12 +363,17 @@ const CERT_TEXT = {
         if (lifted) lifted.classList.add('is-lifted');
     }
 
-    // Karusel markazidagi (faol) karta joyidan lightbox rasmi joyiga o'tish
+    // FLIP: element `to` joyida turibdi; uni `from` joyiga ko'chiradigan transform.
+    // transform-origin 0 0 (chap yuqori burchak) bo'lishi SHART — aks holda
+    // kattalashish markazdan bo'lib, rasm o'ng-pastga surilib qoladi.
     function flight(from, to) {
         return `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})`;
     }
-    function clipAround(rect, bg) {
-        return `inset(${rect.top - bg.top}px ${bg.right - rect.right}px ${bg.bottom - rect.bottom}px ${rect.left - bg.left}px round 12px)`;
+    // Faqat transform va opacity animatsiya qilinadi: ularni brauzer video kartada
+    // (kompozitorda) chizadi, sahifaning qolgani band bo'lsa ham 60 kadr/s silliq.
+    function prepFlight(...els) {
+        els.forEach((el) => { el.style.transformOrigin = '0 0'; el.style.willChange = 'transform, opacity'; });
+        return () => els.forEach((el) => { el.style.transformOrigin = ''; el.style.willChange = ''; });
     }
 
     async function openLightbox(i) {
@@ -388,24 +394,30 @@ const CERT_TEXT = {
         }
         const to = boxImg.getBoundingClientRect();
         const bg = boxBg.getBoundingClientRect();
+        const done = prepFlight(boxImg, boxBg);
         const anims = [
             boxImg.animate(
-                [{ transform: flight(from, to), borderRadius: '14px' }, { transform: 'none' }],
+                [{ transform: flight(from, to) }, { transform: 'none' }],
                 { duration: 620, easing: EASE }),
+            // Karta rasm o'lchamidan boshlab atrofga yoyiladi
             boxBg.animate(
-                [{ clipPath: clipAround(to, bg), opacity: 0 }, { clipPath: clipAround(to, bg), opacity: 1, offset: 0.15 }, { clipPath: 'inset(0 round 20px)', opacity: 1 }],
+                [{ transform: flight(to, bg), opacity: 0 }, { transform: flight(to, bg), opacity: 1, offset: 0.2 }, { transform: 'none', opacity: 1 }],
                 { duration: 520, delay: 380, easing: EASE, fill: 'backwards' }),
             ...boxUi.map((el, k) => el.animate(
                 [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }],
                 { duration: 380, delay: 640 + k * 55, easing: EASE, fill: 'backwards' })),
         ];
+        openAnims = anims;
+        busy = false; // ochilish paytida ham yopish/almashtirish mumkin
         await Promise.allSettled(anims.map((a) => a.finished));
-        busy = false;
+        if (openAnims === anims) { openAnims = null; done(); }
     }
 
     async function closeLightbox() {
         if (busy || !box.open) return;
         busy = true;
+        // Ochilish hali tugamagan bo'lsa — darhol oxiriga yetkazamiz
+        if (openAnims) { openAnims.forEach((a) => a.finish()); openAnims = null; }
         document.documentElement.classList.remove('lb-open');
         go(boxIndex); // lightbox'da ko'rilgan sertifikat karuselda faol bo'lsin
         lift(boxIndex);
@@ -414,22 +426,25 @@ const CERT_TEXT = {
             const to = stage.getBoundingClientRect();
             const img = boxImg.getBoundingClientRect();
             const bg = boxBg.getBoundingClientRect();
+            const done = prepFlight(boxImg, boxBg);
             const anims = [
                 ...boxUi.map((el) => el.animate(
                     [{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' })),
                 boxBg.animate(
-                    [{ clipPath: 'inset(0 round 20px)', opacity: 1 }, { clipPath: clipAround(img, bg), opacity: 1, offset: 0.85 }, { clipPath: clipAround(img, bg), opacity: 0 }],
+                    [{ transform: 'none', opacity: 1 }, { transform: flight(img, bg), opacity: 1, offset: 0.8 }, { transform: flight(img, bg), opacity: 0 }],
                     { duration: 340, delay: 80, easing: EASE, fill: 'forwards' }),
                 boxImg.animate(
-                    [{ transform: 'none' }, { transform: flight(to, img), borderRadius: '14px' }],
+                    [{ transform: 'none' }, { transform: flight(to, img) }],
                     { duration: 520, delay: 300, easing: EASE, fill: 'forwards' }),
             ];
             await Promise.allSettled(anims.map((a) => a.finished));
+            box.close();
             anims.forEach((a) => a.cancel());
+            done();
         } else {
             await box.animate({ opacity: [1, 0] }, { duration: 160 }).finished;
+            box.close();
         }
-        box.close();
         busy = false;
     }
 
@@ -437,6 +452,7 @@ const CERT_TEXT = {
     async function swap(dir) {
         if (busy) return;
         busy = true;
+        if (openAnims) { openAnims.forEach((a) => a.finish()); openAnims = null; }
         const parts = [boxImg, boxIssuer, boxTitle, boxCount];
         if (!reduceMotion.matches) {
             await Promise.allSettled(parts.map((el) => el.animate(
