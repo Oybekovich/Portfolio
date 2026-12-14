@@ -262,7 +262,9 @@
         });
         els.info.innerHTML = infoHtml(P[i]);
         els.info.classList.remove('in');
-        void els.info.offsetWidth;
+        // Animatsiyani boshidan boshlash uchun majburiy qayta hisob — faqat kerak bo'lganda
+        // (sahifa ochilayotganda keraksiz layout asosiy oqimni band qilmasin)
+        if (animate) void els.info.offsetWidth;
         els.info.classList.add('in');
         inst.show(P[i], animate && !reduced());
     }

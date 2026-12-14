@@ -126,7 +126,7 @@
     // =============================================================== XARITA
 
     // O'rtadagi loyiha kartasi — tugma: bosilsa Projects bo'limida shu loyiha ochiladi
-    const hub = (k) => `<button type="button" class="sk-hub sk-pnode" data-h="${k}" aria-label="${T(UI.go)}: ${PROJECTS[k].name}">
+    const hub = (k) => `<button type="button" class="sk-hub sk-pnode" data-h="${k}" title="${T(UI.go)}">
         <b>${PROJECTS[k].name}</b><small>${T(PROJECTS[k].kind)}</small></button>`;
 
     function buildMap(root) {

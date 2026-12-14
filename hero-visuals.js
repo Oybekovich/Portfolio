@@ -707,9 +707,9 @@
     // Har logotipga bitta nuqta; hozirgisi cho'zilib, logotip rangida chapdan o'ngga to'ladi
     const dots = (() => {
         const bar = document.createElement('div');
-        bar.className = 'hv-dots';
+        bar.className = 'hv-dots is-paused'; // dvigatel ishga tushguncha birinchi nuqta to'lmay turadi
         bar.innerHTML = LOGOS.map((L, k) =>
-            `<button type="button" class="hv-dot" data-k="${k}" aria-label="${L.name}"><span class="hv-pill"><i></i></span></button>`).join('');
+            `<button type="button" class="hv-dot${k ? '' : ' is-on'}" data-k="${k}" aria-label="${L.name}"${k ? '' : ' aria-current="true"'}><span class="hv-pill"><i></i></span></button>`).join('');
         root.appendChild(bar);
         const items = [...bar.children];
         const fill = items.map((b) => b.querySelector('i'));
@@ -719,6 +719,7 @@
             if (b) goto(+b.dataset.k);
         });
         bar.style.setProperty('--hv-dur', `${DUR}s`);
+        bar.style.setProperty('--hv-c', tintOf(LOGOS[0]));
         // To'lish — CSS animatsiyasi (brauzer uni alohida chizadi, sahifa band bo'lsa ham silliq);
         // p — qayerdan boshlash (0..1)
         function restart(p) {
@@ -754,17 +755,21 @@
 
     // ---------------------------------------------------------------- boshqaruv
 
-    const engine = createEngine();
+    // Dvigatel sahifa yuklanib bo'lgach, bo'sh paytda ishga tushadi: logotipni nuqtalarga aylantirish
+    // og'ir hisob — birinchi chizish va boshqa skriptlarga xalaqit bermasin (Lighthouse: TBT, LCP)
+    let engine = null;
     function goto(k) {
+        if (!engine) return;
         engine.goto(k);
         if (reduceMq.matches) run(); // harakatsiz rejimda taymer shu logotipdan qayta boshlanadi
     }
-    let inView = true;
+    let inView = false;
     let stillTimer = 0;
 
     function run() {
         clearInterval(stillTimer);
         stillTimer = 0;
+        if (!engine) return;
         if (!inView || document.hidden) {
             engine.stop();
             dots.play(false);
@@ -774,17 +779,23 @@
         dots.play(true, engine.progress());
         if (reduceMq.matches) stillTimer = setInterval(() => engine.advance(), DUR * 1000);
     }
-    requestAnimationFrame(run);
 
-    new IntersectionObserver((entries) => {
-        inView = entries[0].isIntersecting;
-        run();
-    }).observe(root);
+    function boot() {
+        engine = createEngine();
+        new IntersectionObserver((entries) => {
+            inView = entries[entries.length - 1].isIntersecting;
+            run();
+        }).observe(root);
 
-    document.addEventListener('visibilitychange', run);
-    reduceMq.addEventListener?.('change', run);
+        document.addEventListener('visibilitychange', run);
+        reduceMq.addEventListener?.('change', run);
 
-    // Tungi/kunduzgi rejim almashsa ranglar yangilanadi
-    new MutationObserver(() => engine.theme())
-        .observe(document.body, { attributes: true, attributeFilter: ['class'] });
+        // Tungi/kunduzgi rejim almashsa ranglar yangilanadi
+        new MutationObserver(() => engine.theme())
+            .observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    }
+    const idle = window.requestIdleCallback || ((f) => setTimeout(f, 200));
+    const later = () => idle(boot, { timeout: 2500 });
+    if (document.readyState === 'complete') later();
+    else window.addEventListener('load', later, { once: true });
 })();

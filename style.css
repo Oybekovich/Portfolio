@@ -1743,6 +1743,7 @@ textarea.form-input {
     width: 100%;
     max-width: 500px;
     margin: 0 auto;
+    container-type: inline-size; /* nuqtalar qatori shu kenglikka qarab joylashadi */
 }
 
 .hv-canvas {
@@ -1762,10 +1763,19 @@ textarea.form-input {
     margin-top: 0.25rem;
 }
 
+/* Tor joyda 14 ta nuqta bir qatorga sig'maydi (har biri kamida 24 px) — 7 + 7 tekis ikki qator */
+@container (max-width: 359px) {
+    .hv-dots {
+        max-width: calc(6 * 24px + 38px); /* 6 nuqta + hozirgisi (cho'zilgan) */
+        margin-inline: auto;
+    }
+}
+
 /* Tugma — barmoq uchun kattaroq maydon; ko'rinadigan nuqta ichidagi .hv-pill */
 .hv-dot {
     display: grid;
     place-items: center;
+    min-width: 24px; /* bosiladigan maydon kamida 24x24 (WCAG 2.5.8, Lighthouse target-size) */
     height: 28px;
     padding: 0 4px;
     border: 0;
