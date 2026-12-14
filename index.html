@@ -36,9 +36,9 @@
     <link rel="shortcut icon" type="image/svg+xml" href="favicon.svg?v=3" />
     <!-- JavaScript ishlasa: zaxira loyiha kartalari (va ularning rasmlari) umuman yuklanmaydi -->
     <script>document.documentElement.classList.add('js')</script>
-    <link rel="stylesheet" href="style.css?v=20261237" />
+    <link rel="stylesheet" href="style.css?v=20261238" />
     <script src="certs.js?v=20261216" defer></script>
-    <script src="script.js?v=20261219" defer></script>
+    <script src="script.js?v=20261220" defer></script>
     <script src="hero-visuals.js?v=20261232" defer></script>
     <script src="skills.js?v=20261228" defer></script>
     <script src="projects.js?v=20261230" defer></script>
@@ -655,7 +655,7 @@
                   <div class="form-group">
                     <label
                       for="contact-name"
-                      class="lang-text"
+                      class="lang-text sr-only"
                       data-en="Name"
                       data-uz="Ism"
                       data-ru="Имя"
@@ -663,8 +663,13 @@
                     >
                     <input
                       id="contact-name"
+                      placeholder="Your name"
+                      data-ph-en="Your name"
+                      data-ph-uz="Ismingiz"
+                      data-ph-ru="Ваше имя"
                       type="text"
                       name="name"
+                      autocomplete="name"
                       required
                       class="form-input"
                     />
@@ -672,7 +677,7 @@
                   <div class="form-group">
                     <label
                       for="contact-email"
-                      class="lang-text"
+                      class="lang-text sr-only"
                       data-en="Email"
                       data-uz="Email"
                       data-ru="Email"
@@ -680,8 +685,13 @@
                     >
                     <input
                       id="contact-email"
+                      placeholder="Your email"
+                      data-ph-en="Your email"
+                      data-ph-uz="Emailingiz"
+                      data-ph-ru="Ваш email"
                       type="email"
                       name="email"
+                      autocomplete="email"
                       required
                       class="form-input"
                     />
@@ -689,8 +699,8 @@
                 </div>
                 <div class="form-group">
                   <label
-                    for="contact-message"
-                    class="lang-text"
+                      for="contact-message"
+                      class="lang-text sr-only"
                     data-en="Message"
                     data-uz="Xabar"
                     data-ru="Сообщение"
@@ -698,8 +708,12 @@
                   >
                   <textarea
                     id="contact-message"
+                      placeholder="Your message"
+                      data-ph-en="Your message"
+                      data-ph-uz="Xabaringiz"
+                      data-ph-ru="Ваше сообщение"
                     name="message"
-                    rows="4"
+                    rows="5"
                     required
                     class="form-input"
                   ></textarea>

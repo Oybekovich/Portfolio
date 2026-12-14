@@ -19,6 +19,7 @@ themeToggle.addEventListener('click', () => {
 // --- Language Management ---
 const langBtns = document.querySelectorAll('.lang-btn');
 const langTexts = document.querySelectorAll('.lang-text');
+const phTexts = document.querySelectorAll('[data-ph-en]');
 const langPill = document.getElementById('lang-pill');
 const projectCovers = document.querySelectorAll('img[data-cover]');
 
@@ -35,6 +36,12 @@ function setLanguage(lang, instant = false) {
             // In our HTML, `.lang-text` elements only contain text nodes.
             el.textContent = textObject[lang];
         }
+    });
+
+    // Forma maydonlaridagi placeholder'lar (data-ph-en / data-ph-uz / data-ph-ru)
+    if (needsText) phTexts.forEach(el => {
+        const t = el.getAttribute(`data-ph-${lang}`);
+        if (t) el.placeholder = t;
     });
 
     // Loyiha muqovalaridagi yozuvlar ham shu tilda bo'lsin (projects/<loyiha>-<til>-<o'lcham>.webp)
