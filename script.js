@@ -111,8 +111,6 @@ const observer = new IntersectionObserver((entries) => {
 document.querySelectorAll('.observe-section').forEach(section => {
     observer.observe(section);
 });
-// Activate hero manually on load
-document.querySelector('.hero-section').classList.add('active');
 
 
 // --- Contact Form ---

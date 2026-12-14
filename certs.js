@@ -79,14 +79,28 @@ const CERT_TEXT = {
     // --- Kartalar ---
     stage.innerHTML = CERTS.map((c, i) => `
         <button type="button" class="cf-card" data-i="${i}" aria-label="${esc(c.title)} (${i + 1}/${n})">
-          <img src="${small(c)}" srcset="${small(c)} 400w, ${full(c)} ${c.w}w"
+          <img data-src="${small(c)}" data-srcset="${small(c)} 400w, ${full(c)} ${c.w}w"
                sizes="(max-width: 767px) 80vw, 480px" alt="${esc(c.title)} — ${esc(c.issuer)}"
-               width="${c.w}" height="${c.h}" loading="${i < 3 || i === n - 1 ? 'eager' : 'lazy'}" decoding="async" draggable="false" />
+               width="${c.w}" height="${c.h}" loading="lazy" decoding="async" draggable="false" />
           <span class="cf-zoom" aria-hidden="true">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>
           </span>
         </button>`).join('');
     const cards = [...stage.children];
+
+    // Rasmlar bo'lim yaqinlashgandagina yuklanadi: sahifa ochilishida tarmoqni band qilmasin
+    // (brauzerning loading="lazy" chegarasi telefonda bu bo'limni ham qamrab olardi — Lighthouse LCP)
+    const imgIo = new IntersectionObserver(([e]) => {
+        if (!e.isIntersecting) return;
+        imgIo.disconnect();
+        stage.querySelectorAll('img[data-src]').forEach((img) => {
+            img.srcset = img.dataset.srcset;
+            img.src = img.dataset.src;
+            img.removeAttribute('data-srcset');
+            img.removeAttribute('data-src');
+        });
+    }, { rootMargin: '600px 0px' });
+    imgIo.observe(root);
 
     dotsWrap.innerHTML = CERTS.map((c, i) =>
         `<button type="button" class="cf-dot" data-i="${i}" aria-label="${i + 1} / ${n}: ${esc(c.title)}"></button>`).join('');
@@ -151,23 +165,24 @@ const CERT_TEXT = {
     let timer = null;
     let remaining = CERT_AUTOPLAY_MS; // joriy sertifikatda qolgan vaqt
     let startedAt = 0;
+    let bar = null; // chiziq animatsiyasi
 
     // Yangi sertifikat: chiziq boshidan.
     function restartTimer() {
         clearTimeout(timer);
         remaining = CERT_AUTOPLAY_MS;
-        progress.classList.remove('run');
-        void progress.offsetWidth; // animatsiyani boshidan boshlash
-        progress.style.animationDuration = `${CERT_AUTOPLAY_MS}ms`;
-        progress.classList.add('run');
+        // Web Animations: majburiy qayta hisobsiz (reflow) boshidan boshlanadi
+        if (bar) bar.cancel();
+        bar = reduceMotion.matches ? null : progress.animate(
+            [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }],
+            { duration: CERT_AUTOPLAY_MS, easing: 'linear', fill: 'forwards' });
         resume();
     }
     // Pauzadan keyin to'xtagan joyidan davom etadi.
     function resume() {
         clearTimeout(timer);
         const running = !holds.size && !reduceMotion.matches;
-        progress.style.animationPlayState = running ? 'running' : 'paused';
-        if (reduceMotion.matches) progress.classList.remove('run');
+        if (bar) running ? bar.play() : bar.pause();
         if (!running) return;
         startedAt = performance.now();
         timer = setTimeout(() => { live.setAttribute('aria-live', 'off'); go(active + 1); }, remaining);
@@ -176,7 +191,7 @@ const CERT_TEXT = {
         if (timer) remaining = Math.max(0, remaining - (performance.now() - startedAt));
         clearTimeout(timer);
         timer = null;
-        progress.style.animationPlayState = 'paused';
+        if (bar) bar.pause();
     }
     function hold(reason, on) {
         const was = holds.size > 0;

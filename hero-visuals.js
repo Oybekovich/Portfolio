@@ -796,6 +796,16 @@
     }
     const idle = window.requestIdleCallback || ((f) => setTimeout(f, 200));
     const later = () => idle(boot, { timeout: 2500 });
-    if (document.readyState === 'complete') later();
-    else window.addEventListener('load', later, { once: true });
+    // Telefonda vizual ko'rsatilmaydi (style.css) — dvigatel ham ishga tushmaydi; ekran kengaysa ishga tushadi
+    const phoneMq = window.matchMedia('(max-width: 767px)');
+    function whenShown() {
+        if (!phoneMq.matches) { later(); return; }
+        phoneMq.addEventListener('change', function wait() {
+            if (phoneMq.matches) return;
+            phoneMq.removeEventListener('change', wait);
+            later();
+        });
+    }
+    if (document.readyState === 'complete') whenShown();
+    else window.addEventListener('load', whenShown, { once: true });
 })();

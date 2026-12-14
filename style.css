@@ -749,15 +749,6 @@ body.dark .social-icon::before {
     transform-origin: left;
 }
 
-.cf-progress-bar.run {
-    animation: cf-progress linear forwards;
-}
-
-@keyframes cf-progress {
-    from { transform: scaleX(0); }
-    to { transform: scaleX(1); }
-}
-
 .cf-dots {
     display: flex;
     gap: 0.25rem;
@@ -1499,6 +1490,21 @@ textarea.form-input {
     cursor: pointer;
 }
 
+/* Hero ochilish animatsiyasi — sof CSS, faqat siljish: matn birinchi chizishdayoq to'liq ko'rinadi
+   (shaffoflik animatsiyasi LCP'ni kechiktirardi, JavaScript ham kutilmaydi) */
+.hero-in {
+    animation: hero-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes hero-in {
+    from { transform: translateY(24px); }
+    to { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-in { animation: none; }
+}
+
 /* Animations - Intersection Observer Classes */
 .fade-in-up {
     opacity: 0;
@@ -1969,8 +1975,7 @@ body:not(.dark) .sk-stage { --ink-mix: #000; }
 .sk-plink:hover { border-color: var(--accent); color: var(--accent) !important; }
 
 /* Loyiha kartasi bir zum yonadi */
-.project-card.sk-flash,
-.pf-l-item.sk-flash { animation: skFlash 2.2s ease-out; }
+.project-card.sk-flash { animation: skFlash 2.2s ease-out; }
 
 @keyframes skFlash {
     0%, 30% { outline: 2px solid var(--accent); outline-offset: 6px; }
@@ -2091,6 +2096,7 @@ body:not(.dark) .sk-stage { --ink-mix: #000; }
    PROJECTS — "Birlashish" (projects.js)
    ==================================================== */
 .projects-grid[hidden],
+.js .projects-grid,
 .pf-stage[hidden] { display: none !important; }
 
 .pf-stage {
@@ -2342,44 +2348,12 @@ body:not(.dark) .pf-fx-flash { mix-blend-mode: normal; }
 }
 
 /* ====================================================
-   SKILLS — telefon variantlari (skills.js: buildMap(vertical), buildFilter, buildShelf)
+   SKILLS — telefonda filtr (skills.js: buildFilter)
    ==================================================== */
-.sk-hub-s { display: none; font-style: normal; }
 
-/* ---------- 1. Xarita (vertikal): loyihalar tepada bitta qatorda, chiziqlar pastdan ---------- */
-.sk-map.is-vert .sk-map-grid {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "p" "a" "b";
-    row-gap: 1rem;
-    column-gap: 0;
-}
-
-.sk-map.is-vert .sk-map-col.p {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.4rem;
-    margin-bottom: 2.4rem;
-}
-
-.sk-map.is-vert .sk-map-col.p > .sk-map-gl { grid-column: 1 / -1; }
-.sk-map.is-vert .sk-pnode { min-height: 3.4rem; justify-content: center; padding: 0.5rem 0.3rem; border-radius: 0.85rem; }
-.sk-map.is-vert .sk-pnode b,
-.sk-map.is-vert .sk-pnode small { display: none; }
-.sk-map.is-vert .sk-hub-s { display: block; font-size: 0.74rem; font-weight: 700; line-height: 1.2; }
-.sk-map.is-vert .sk-map-col.a,
-.sk-map.is-vert .sk-map-col.b { gap: 1rem; }
-.sk-map.is-vert .sk-map-g { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
-.sk-map.is-vert .sk-map-gl { flex-basis: 100%; text-align: left; margin-bottom: 0.1rem; }
-.sk-map.is-vert .sk-node { flex-direction: row; padding: 0.36rem 0.55rem; font-size: 0.76rem !important; }
-.sk-map.is-vert .sk-node .sk-ico { width: 1.05rem; height: 1.05rem; }
-.sk-map.is-vert .sk-edge:not(.is-on) .sk-edge-base { opacity: 0.16; }
-.sk-map.is-vert .has-focus .sk-edge:not(.is-on) .sk-edge-base { opacity: 0.04; }
-
-/* ---------- umumiy plitka (filtr va javonlar) ---------- */
 .sk-t-n { font-weight: 600; font-size: 0.8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sk-t-u { font-size: 0.66rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-/* ---------- 2. Filtr ---------- */
 .sk-f-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; }
 
 .sk-f-tab {
@@ -2418,8 +2392,7 @@ body:not(.dark) .pf-fx-flash { mix-blend-mode: normal; }
 }
 
 .sk-f-go[hidden] { display: none; }
-.sk-f-go svg,
-.sk-sh-p svg { width: 1.1rem; height: 1.1rem; flex: none; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sk-f-go svg { width: 1.1rem; height: 1.1rem; flex: none; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 .sk-f-g { margin-top: 1.25rem; }
 .sk-f-g > .sk-map-gl { display: block; margin-bottom: 0.5rem; }
@@ -2442,225 +2415,11 @@ body:not(.dark) .pf-fx-flash { mix-blend-mode: normal; }
 .sk-f-t .sk-ico { grid-row: 1 / 3; width: 1.45rem; height: 1.45rem; }
 .sk-f-t.is-free { border-style: dashed; }
 .sk-f.has-focus .sk-f-t:not(.is-on) { opacity: 0.32; filter: grayscale(1); }
-.sk-f-t.is-on,
-.sk-sh-t.is-on { border-color: var(--ink); box-shadow: 0 0 0 3px color-mix(in oklab, var(--brand) 22%, transparent); }
-
-/* ---------- 3. Javonlar ---------- */
-.sk-sh-g { margin-top: 1.25rem; }
-.sk-sh-g > .sk-map-gl em { font-style: normal; opacity: 0.55; margin-left: 0.3rem; }
-
-.sk-sh-row {
-    display: flex;
-    gap: 0.55rem;
-    margin: 0.5rem -1.25rem 0;
-    padding: 0.25rem 1.25rem 0.5rem;
-    overflow-x: auto;
-    scroll-snap-type: x proximity;
-    scroll-padding-inline: 1.25rem;
-    scrollbar-width: none;
-    /* Chetlarda yumshoq so'nish — davomi borligini ko'rsatadi */
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 1.25rem, #000 calc(100% - 2.5rem), transparent);
-    mask-image: linear-gradient(90deg, transparent, #000 1.25rem, #000 calc(100% - 2.5rem), transparent);
-}
-
-.sk-sh-row::-webkit-scrollbar { display: none; }
-
-.sk-sh-t {
-    flex: 0 0 7.4rem;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.2rem;
-    padding: 0.8rem 0.75rem 0.7rem;
-    border-radius: 1rem;
-    border: 1px solid var(--tile-line);
-    background: linear-gradient(160deg, color-mix(in oklab, var(--brand) 12%, var(--bg-color)), var(--bg-color) 65%);
-    text-align: left;
-    scroll-snap-align: start;
-    cursor: pointer;
-    transition: border-color 0.3s, box-shadow 0.3s, transform 0.2s;
-}
-
-.sk-sh-t .sk-ico { width: 1.8rem; height: 1.8rem; margin-bottom: 0.45rem; }
-.sk-sh-t .sk-t-n,
-.sk-sh-t .sk-t-u { max-width: 100%; }
-.sk-sh-t.is-free { border-style: dashed; }
-.sk-sh-t:active { transform: scale(0.97); }
-
-.sk-sh-info {
-    margin-top: 0.4rem;
-    padding: 0.85rem;
-    border-radius: 1rem;
-    border: 1px solid var(--tile-line);
-    background: var(--card-bg);
-    animation: pfUp 0.35s ease both;
-}
-
-.sk-sh-info[hidden] { display: none; }
-.sk-sh-ih { display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; font-size: 0.9rem; }
-.sk-sh-ih span { font-size: 0.75rem; color: var(--text-muted); margin-left: auto; }
-.sk-sh-l { display: block; margin: 0.8rem 0 0.4rem; font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-.sk-sh-ps { display: grid; gap: 0.4rem; }
-
-.sk-sh-p {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.6rem;
-    padding: 0.6rem 0.75rem;
-    border-radius: 0.75rem;
-    border: 1px solid var(--tile-line);
-    background: var(--bg-color);
-    text-align: left;
-    cursor: pointer;
-}
-
-.sk-sh-p span { display: flex; flex-direction: column; min-width: 0; }
-.sk-sh-p b { font-size: 0.85rem; }
-.sk-sh-p small { font-size: 0.7rem; color: var(--text-muted); }
-.sk-sh-p:active { border-color: var(--accent); }
+.sk-f-t.is-on { border-color: var(--ink); box-shadow: 0 0 0 3px color-mix(in oklab, var(--brand) 22%, transparent); }
 
 /* ====================================================
-   ABOUT — telefon variantlari (<html data-m-about>, variants.js)
+   ABOUT — telefonda logotiplar ko'rsatilmaydi (hero-visuals.js ham ishga tushmaydi)
    ==================================================== */
 @media (max-width: 767px) {
-    /* 1. Matn orqasida: logotiplar ism va matn ortida xira turadi, bosishga xalaqit bermaydi */
-    html[data-m-about="bg"] .hero-section { overflow-x: clip; } /* logotip o'ngga chiqadi — sahifa kengaymasin */
-    html[data-m-about="bg"] .hero-container { position: relative; }
-    html[data-m-about="bg"] .hero-content { position: relative; z-index: 1; }
-    html[data-m-about="bg"] .hero-visual {
-        position: absolute;
-        top: -1.5rem;
-        right: -18%;
-        width: 92%;
-        max-width: 420px;
-        margin: 0;
-        opacity: 0.2;
-        pointer-events: none;
-        z-index: 0;
-        -webkit-mask-image: radial-gradient(closest-side, #000 60%, transparent);
-        mask-image: radial-gradient(closest-side, #000 60%, transparent);
-    }
-    html[data-m-about="bg"] body:not(.dark) .hero-visual { opacity: 0.16; }
-    html[data-m-about="bg"] .hv-dots { display: none; }
-
-    /* 2. Ixcham: tugmalar ostida kichik, nuqtalarsiz */
-    html[data-m-about="small"] .hero-container { gap: 1.5rem; }
-    html[data-m-about="small"] .hero-visual { width: 62%; }
-    html[data-m-about="small"] .hv-dots { display: none; }
-
-    /* 3. Yo'q */
-    html[data-m-about="off"] .hero-visual { display: none; }
-}
-
-/* ====================================================
-   VARIANT TANLAGICH — VAQTINCHALIK (variants.js). Tanlovdan keyin o'chiriladi.
-   ==================================================== */
-.mv { display: none; }
-
-@media (max-width: 860px) {
-    .mv { display: block; position: fixed; right: 0.75rem; bottom: 0.75rem; z-index: 9999; font: 600 0.8rem/1.2 ui-sans-serif, system-ui, sans-serif; }
-    .mv-fab { padding: 0.6rem 0.9rem; border-radius: 999px; border: 0; background: #c2410c; color: #fff; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); cursor: pointer; }
-    .mv-sheet { position: absolute; right: 0; bottom: 3rem; width: min(22rem, calc(100vw - 1.5rem)); padding: 0.9rem; border-radius: 1rem; background: #18181b; color: #fff; border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5); }
-    .mv-sheet[hidden] { display: none; }
-    .mv-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem; }
-    .mv-x { width: 2rem; height: 2rem; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.08); color: #fff; font-size: 1.2rem; cursor: pointer; }
-    .mv-row { margin-top: 0.65rem; }
-    .mv-row > span { display: block; margin-bottom: 0.35rem; color: rgba(255, 255, 255, 0.6); font-weight: 500; }
-    .mv-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.3rem; }
-    .mv-seg button { padding: 0.55rem 0.3rem; border-radius: 0.6rem; border: 1px solid rgba(255, 255, 255, 0.12); background: transparent; color: #fff; font: inherit; font-size: 0.74rem; cursor: pointer; }
-    .mv-seg button[aria-pressed="true"] { background: #c2410c; border-color: #c2410c; }
-    .mv-note { margin-top: 0.75rem; color: rgba(255, 255, 255, 0.5); font-weight: 400; font-size: 0.72rem; }
-}
-
-/* ====================================================
-   PROJECTS — telefon variantlari (projects.js: buildCards, buildList)
-   ==================================================== */
-.pf-m-cover {
-    aspect-ratio: 16 / 10;
-    overflow: hidden;
-    border-bottom: 1px solid var(--line);
-    background: rgba(0, 0, 0, 0.25);
-}
-
-.pf-m-cover img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
-.pf-m-body { display: flex; flex-direction: column; align-items: flex-start; gap: 0.7rem; padding: 1rem 1rem 1.1rem; }
-.pf-m-body .pf-title { font-size: 1.2rem; }
-.pf-m-body .pf-desc { font-size: 0.88rem; }
-.pf-m-body .btn { margin-top: 0.2rem; }
-.pf-m-body .btn svg { width: 1rem; height: 1rem; }
-.pf-m-body .pf-chips { gap: 0.35rem; }
-.pf-m-body .pf-chip { padding: 0.3rem 0.55rem; font-size: 0.74rem !important; }
-
-/* ---------- 2. Karusel ---------- */
-.pf-c-track {
-    display: flex;
-    gap: 0.75rem;
-    margin: 0 -1.25rem;
-    padding: 0.4rem 1.25rem 0.8rem;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scroll-padding-inline: 1.25rem;
-    scrollbar-width: none;
-    overscroll-behavior-x: contain;
-}
-
-.pf-c-track::-webkit-scrollbar { display: none; }
-
-.pf-c-card {
-    flex: 0 0 86%;
-    scroll-snap-align: start;
-    border-radius: 1.2rem;
-    border: 1px solid var(--line);
-    background: var(--card-bg);
-    overflow: hidden;
-    opacity: 0.55;
-    transform: scale(0.96);
-    transition: opacity 0.35s ease, transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
-}
-
-.pf-c-card.is-on {
-    opacity: 1;
-    transform: none;
-    border-color: color-mix(in oklab, var(--accent) 55%, var(--line));
-    box-shadow: 0 20px 50px -30px var(--accent);
-}
-
-.pf-c-dots { display: flex; justify-content: center; gap: 0.2rem; margin-top: 0.4rem; }
-.pf-c-dots button { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; padding: 0; border: 0; background: none; cursor: pointer; }
-.pf-c-dots button::before { content: ''; width: 0.45rem; height: 0.45rem; border-radius: 999px; background: var(--text-muted); opacity: 0.45; transition: width 0.3s ease, background-color 0.3s ease, opacity 0.3s ease; }
-.pf-c-dots button[aria-current="true"]::before { width: 1.2rem; background: var(--accent); opacity: 1; }
-
-/* ---------- 3. Ro'yxat ---------- */
-.pf-v-list { display: grid; gap: 1rem; }
-
-.pf-l-item {
-    border-radius: 1.2rem;
-    border: 1px solid var(--line);
-    background: var(--card-bg);
-    overflow: hidden;
-}
-
-.pf-l-item .pf-desc {
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-}
-
-.pf-l-item.is-open .pf-desc { display: block; }
-
-.pf-more {
-    margin-top: -0.4rem;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--accent) !important;
-    font-size: 0.82rem !important;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .pf-c-card { transition: none; }
+    .hero-visual { display: none; }
 }
