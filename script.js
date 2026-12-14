@@ -103,14 +103,7 @@ const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
         if (entry.isIntersecting) {
             entry.target.classList.add('active');
-            
-            // Trigger skill bars animation
-            if (entry.target.id === 'skills') {
-                const skillBars = document.querySelectorAll('.skill-bar');
-                skillBars.forEach(bar => {
-                    bar.style.width = bar.dataset.width;
-                });
-            }
+
             
             observer.unobserve(entry.target);
         }
