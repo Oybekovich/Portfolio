@@ -1369,7 +1369,7 @@ body:not(.dark) .project-tags .tag {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 0.75rem;
-    margin-top: 0.5rem;
+    margin-top: 1.3125rem; /* forma padding 24 px + 21 px = tepada 45 px */
 }
 
 /* Telefonda ism va email alohida qatorda */
