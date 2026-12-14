@@ -1802,12 +1802,15 @@ textarea.form-input {
 }
 
 .hv-pill i {
+    /* Nuqtadan biroz uzun, o'ng cheti yumshoq: chapdan suzib kiradi. Butun pikselga sakramaydi —
+       yumshoq chet piksel ichida ham asta yorishadi (scaleX bilan 2 px lik zinapoya bo'lardi) */
     position: absolute;
-    inset: 0;
-    background: var(--hv-c, var(--accent));
-    transform: scaleX(0);
-    transform-origin: left center;
-    transition: background-color 0.4s ease;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: calc(100% + 8px);
+    background: linear-gradient(90deg, var(--hv-c, var(--accent)) calc(100% - 8px), transparent);
+    transform: translateX(-100%);
 }
 
 /* To'lish: logotip turadigan vaqt davomida bir tekis (--hv-dur — hero-visuals.js dan) */
@@ -1822,14 +1825,14 @@ textarea.form-input {
 
 @keyframes hv-fill {
     to {
-        transform: scaleX(1);
+        transform: translateX(0);
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .hv-dot.is-on .hv-pill i {
         animation: none;
-        transform: scaleX(1);
+        transform: translateX(0);
     }
 
     .hv-pill {
