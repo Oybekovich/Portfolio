@@ -1781,7 +1781,7 @@ textarea.form-input {
     border-radius: 8px;
     background: color-mix(in srgb, var(--text-color) 16%, transparent);
     overflow: hidden;
-    transition: width 0.35s ease, background-color 0.2s ease;
+    transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
 }
 
 .hv-dot:hover .hv-pill {
@@ -1807,9 +1807,31 @@ textarea.form-input {
     background: var(--hv-c, var(--accent));
     transform: scaleX(0);
     transform-origin: left center;
+    transition: background-color 0.4s ease;
+}
+
+/* To'lish: logotip turadigan vaqt davomida bir tekis (--hv-dur — hero-visuals.js dan) */
+.hv-dot.is-on .hv-pill i {
+    animation: hv-fill var(--hv-dur, 5.4s) linear forwards;
+    will-change: transform;
+}
+
+.hv-dots.is-paused .hv-pill i {
+    animation-play-state: paused;
+}
+
+@keyframes hv-fill {
+    to {
+        transform: scaleX(1);
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .hv-dot.is-on .hv-pill i {
+        animation: none;
+        transform: scaleX(1);
+    }
+
     .hv-pill {
         transition: none;
     }

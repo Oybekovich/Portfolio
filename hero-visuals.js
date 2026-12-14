@@ -279,6 +279,7 @@
             if (n !== N) {
                 alloc(n);
                 intro();
+                prewarm();
             }
             return true;
         }
@@ -312,6 +313,21 @@
                 cache.set(sc.id, t);
             }
             return t;
+        }
+
+        // Qolgan logotiplar bo'sh paytda oldindan hisoblanadi: almashish paytida hisoblash
+        // asosiy oqimni band qilib, animatsiya qotib qolmasin
+        let warmId = 0;
+        function prewarm() {
+            const id = ++warmId;
+            const idle = window.requestIdleCallback || ((f) => setTimeout(f, 120));
+            let k = 1;
+            const one = () => {
+                if (id !== warmId || k >= SCENES.length) return;
+                targets((si + k++) % SCENES.length);
+                idle(one, { timeout: 1500 });
+            };
+            idle(one, { timeout: 1500 });
         }
 
         function rot() {
@@ -613,7 +629,6 @@
             if (tau >= DUR) next();
             step(dt * 30);
             render(dt * 60);
-            dots.progress(tau / DUR);
         }
 
         // ---------------------------------------------------------- tashqi boshqaruv
@@ -678,8 +693,9 @@
                 if (still) { snap(k); render(0); return; }
                 next(k);
             },
+            progress: () => Math.min(1, tau / DUR),
             theme() {
-                dots.set(si);
+                dots.color(si);
                 if (!N) return;
                 paint();
                 if (!loop.running) render(0);
@@ -702,20 +718,36 @@
             const b = e.target.closest('.hv-dot');
             if (b) goto(+b.dataset.k);
         });
+        bar.style.setProperty('--hv-dur', `${DUR}s`);
+        // To'lish — CSS animatsiyasi (brauzer uni alohida chizadi, sahifa band bo'lsa ham silliq);
+        // p — qayerdan boshlash (0..1)
+        function restart(p) {
+            const f = fill[cur];
+            if (!f) return;
+            f.style.animation = 'none';
+            void f.offsetWidth;
+            f.style.animation = '';
+            f.style.animationDelay = `${(-p * DUR).toFixed(3)}s`;
+        }
         return {
             set(k) {
                 cur = k;
-                bar.style.setProperty('--hv-c', tintOf(LOGOS[k]));
+                this.color(k);
                 items.forEach((b, i) => {
                     const on = i === k;
                     b.classList.toggle('is-on', on);
                     if (on) b.setAttribute('aria-current', 'true');
                     else b.removeAttribute('aria-current');
-                    fill[i].style.transform = on && reduceMq.matches ? 'scaleX(1)' : 'scaleX(0)';
                 });
+                restart(0);
             },
-            progress(p) {
-                if (cur >= 0) fill[cur].style.transform = `scaleX(${Math.min(1, p).toFixed(4)})`;
+            color(k) {
+                bar.style.setProperty('--hv-c', tintOf(LOGOS[k]));
+            },
+            // dvigatel to'xtasa (ekrandan chiqsa) to'lish ham to'xtaydi, qaytganda shu joydan davom etadi
+            play(on, p) {
+                bar.classList.toggle('is-paused', !on);
+                if (on) restart(p);
             },
         };
     })();
@@ -735,9 +767,11 @@
         stillTimer = 0;
         if (!inView || document.hidden) {
             engine.stop();
+            dots.play(false);
             return;
         }
         engine.start(reduceMq.matches);
+        dots.play(true, engine.progress());
         if (reduceMq.matches) stillTimer = setInterval(() => engine.advance(), DUR * 1000);
     }
     requestAnimationFrame(run);
