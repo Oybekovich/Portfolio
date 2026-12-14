@@ -5,6 +5,9 @@
 // esa o'z joyi atrofida sekin "nafas oladi". Logotiplar navbat bilan almashadi: eskisi sochilib
 // ketadi, bo'laklar havoda sekinlashadi va keyingi logotipga yig'iladi.
 //
+// Logotip ostida uning nomi yoziladi: logotip bilan birga buriladi va suzadi; logotip sochilganda
+// eski nom so'nadi, yangisi logotip yig'ilayotganda paydo bo'ladi.
+//
 // Ostida nuqtalar qatori: har logotipga bitta nuqta, hozirgisi cho'zilib logotip rangida to'lib
 // boradi (qachon almashishini ko'rsatadi). Nuqta bosilsa shu logotip yig'iladi.
 //
@@ -214,6 +217,7 @@
             0.95,
             0.06,
         );
+    const NAME_FONT = 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
     const tintOf = (L) => (isDark() && L.tintDark) || L.tint;
     const SCENES = LOGOS.map((L) => ({ id: L.id, build: logo(L), get tint() { return tintOf(L); } }));
     const DUR = 5.4; // bitta logotip necha soniya turadi (yig'ilish vaqti bilan birga)
@@ -239,6 +243,7 @@
         const cache = new Map();
         let W = 0, H = 0, dpr = 1, S = 1, cx = 0, cy = 0, R0 = 1;
         let si = 0, tau = 0, clock = 0, burstAt = 0;
+        let nameAt = -10, oldName = ''; // yangi nom shu paytdan ko'rinadi, eskisi sochilganda so'nadi
         let yaw = 0, pitch = 0.08;
         let still = false;
         let palNew = null, palOld = null, prevTint = null;
@@ -353,6 +358,8 @@
             yaw = 0;
             pitch = 0.08;
             prevTint = null;
+            nameAt = -10;
+            oldName = '';
             paint();
             dots.set(si);
         }
@@ -372,6 +379,8 @@
                 mode[i] = 1;
                 home[i] = clock + Math.random() * 0.7;
             }
+            nameAt = clock + 0.5;
+            oldName = '';
             prevTint = null;
             paint();
             dots.set(si);
@@ -400,6 +409,8 @@
                 home[i] = clock + 0.45 + Math.random() * 0.5;
             }
             burstAt = clock;
+            oldName = LOGOS[si].name;
+            nameAt = clock + 0.75;
             prevTint = SCENES[si].tint;
             si = to === undefined ? (si + 1) % SCENES.length : to;
             tau = 0;
@@ -468,6 +479,7 @@
             if (!palNew) paint();
             const [ca, sa, cp, sp] = rot();
             const bob = still ? 0 : Math.sin(clock * 0.9) * S * 0.05; // butun shakl yuqoriga-pastga suzadi
+            const lift = S * 0.14; // logotip biroz yuqorida — ostida nomga joy
             const m0 = Math.min(W, H);
             const RC = m0 * 0.22; // qora tuynuk ta'sir radiusi
             const PUSH = 9 * (m0 / 480), BURST = 22 * (m0 / 480), RB = m0 * 0.36;
@@ -506,7 +518,7 @@
 
                 const pf = CAM / (CAM - Z);
                 const bx = cx + X * S * pf;
-                const by = cy - Y * S * pf + bob;
+                const by = cy - Y * S * pf + bob - lift;
 
                 if (g > 0) {
                     // ekrandagi siljish: nafas (o'z joyi atrofida), prujina, qora tuynuk, bosish
@@ -569,6 +581,29 @@
                     ctx.fill(p);
                 }
             }
+            drawName(ca, sa, cp, sp, bob - lift);
+        }
+
+        // Logotip nomi: logotip tekisligida, uning ostida — u bilan birga buriladi, egiladi va suzadi
+        function drawName(ca, sa, cp, sp, dy) {
+            const y = -0.98; // sahna birligida, logotip markazidan pastda
+            const pf = CAM / (CAM - y * sp);
+            const ty = cy - y * cp * S * pf + dy;
+            ctx.font = `700 ${Math.max(13, S * 0.17).toFixed(1)}px ${NAME_FONT}`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            const draw = (name, a, tint) => {
+                if (a <= 0.01 || !name) return;
+                ctx.setTransform(dpr * ca * pf, -dpr * sa * sp * 0.25, 0, dpr * cp * pf, dpr * cx, dpr * ty);
+                ctx.fillStyle = rgba(colorOf(tint), a * (isDark() ? 0.92 : 0.88));
+                ctx.fillText(name, 0, 0);
+            };
+            const ease = (t) => t * t * (3 - 2 * t);
+            const aNew = still ? 1 : ease(Math.min(1, Math.max(0, (clock - nameAt) / 0.8)));
+            const aOld = ease(Math.max(0, 1 - (clock - burstAt) / 0.35));
+            if (oldName && prevTint) draw(oldName, aOld, prevTint);
+            draw(LOGOS[si].name, aNew, SCENES[si].tint);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         }
 
         function frame(dt) {
