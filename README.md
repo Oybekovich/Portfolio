@@ -10,13 +10,14 @@ Olimboyev A'lobek Oybekovichning shaxsiy portfolio sayti: loyihalar, sertifikatl
 | `style.css` | Hamma uslublar |
 | `script.js` | Til, mavzu, menyu, animatsiyalar va aloqa formasi |
 | `hero-visuals.js` | About'ning o'ng tomonidagi vizual: texnologiya logotiplari (HTML5, CSS3, JS, Tailwind, Git, Supabase) yumaloq nuqtalardan — logotip 3D burilib, suzib turadi; almashganda sochilib, nuqtalar keyingisiga yig'iladi. Kursor — "qora tuynuk": nuqtalar chetga itarilib, prujinadek qaytadi; bosib turilsa tortadi, qo'yib yuborilsa sochadi. Logotiplar: Simple Icons (CC0) |
+| `skills.js` | "Skills" bo'limi: 6 ta ko'rinish va tanlagich (★ Tavsiya — jonli bento + loyihalar + kursor yorug'ligi; 1 Isbot; 2 Jonli bento; 3 Terminal; 4 Fizika; 5 Xarita; 6 Spotlight; 0 Hozirgi — eski progress-barlar). Ko'nikma → loyiha bog'lanishi `SKILLS` ro'yxatida (loyiha kartalaridagi teglar asosida). Tanlov `localStorage` va `?skills=<nom>` da saqlanadi; egasi bittasini tanlagach qolganlari olib tashlanadi |
 | `certs.js` | Sertifikatlar karuseli (3D coverflow): ro'yxat (`CERTS`), avtomatik o'tish (3 s; sichqoncha ustida, klaviatura fokusida, bo'lim ekranda bo'lmaganda va lightbox ochiqligida pauza), strelkalar, nuqtalar, surish (swipe), sensorli panelda ikki barmoq / Shift+g'ildirak, ←/→ va lightbox (sertifikat karuseldan kattalashib uchib chiqadi, atrofida karta yoyiladi, yozuvlar birin-ketin chiqadi; yopilganda joyiga qaytadi) |
 | `api/contact.js` | Vercel serverless funksiyasi: aloqa formasidan kelgan xabarni Telegram botga yuboradi |
 | `cv.html`, `cv.pdf` | Rezyume |
 | `certs/` | Sertifikat rasmlari (WebP) |
 | `projects/` | Loyiha kartalaridagi muqovalar: `<loyiha>-<til>-<640\|1280>.webp` — sarlavha, asosiy imkoniyatlar va haqiqiy ilova ekranlari; til almashganda rasm ham almashadi (`script.js`) |
 | `tools/covers/` | Muqovalarni yasovchi shablon (`cover.html`) va skript (`render.cjs`). Saytga joylanmaydi (`.vercelignore`) |
-| `icons/stack.svg` | "Skills" bo'limidagi texnologiya belgilari (SVG sprayt: Simple Icons — CC0, Lucide — ISC) |
+| `icons/stack.svg` | "Skills" bo'limidagi texnologiya belgilari, HTML5/CSS3/JS/Tailwind/Sass/Git/Kotlin/Android ham (SVG sprayt: Simple Icons — CC0, Lucide — ISC) |
 
 Build bosqichi yo'q: oddiy statik fayllar va bitta serverless funksiya.
 
