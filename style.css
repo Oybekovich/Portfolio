@@ -1369,6 +1369,15 @@ body:not(.dark) .project-tags .tag {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 0.75rem;
+    margin-top: 0.5rem;
+}
+
+/* Telefonda ism va email alohida qatorda */
+@media (max-width: 767px) {
+    .form-row {
+        grid-template-columns: 1fr;
+        margin-top: 0;
+    }
 }
 
 .form-group {
